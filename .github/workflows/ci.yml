@@ -24,5 +24,8 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:3000/api/health; do sleep 1; done'
           export CHANNEL=chromium
           nproc; free -m | head -2; fc-list | wc -l; fc-match monospace
-          SHOW=2500 SECONDS=200 node scripts/debug-click.mjs | cut -c1-1500
-          echo "== no trace"; TRACE=0 SHOW=99999 SECONDS=80 node scripts/debug-click.mjs | cut -c1-300
+          google-chrome --version || true
+          echo "== chromium steps"; SECONDS=60 node scripts/debug-steps.mjs | cut -c1-400
+          echo "== chromium trace"; TRACE=1 SECONDS=1 node scripts/debug-steps.mjs | cut -c1-900
+          echo "== chrome steps"; CHANNEL=chrome SECONDS=40 node scripts/debug-steps.mjs | cut -c1-400
+          echo "== chrome click"; CHANNEL=chrome TRACE=0 SHOW=99999 SECONDS=40 node scripts/debug-click.mjs 2>/dev/null | cut -c1-300
