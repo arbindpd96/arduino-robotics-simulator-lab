@@ -24,9 +24,5 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:3000/api/health; do sleep 1; done'
           export CHANNEL=chromium
           nproc; free -m | head -2; fc-list | wc -l; fc-match monospace
-          echo "== alone"; SHOW=1500 SECONDS=70 DEBUG=pw:api node scripts/debug-click.mjs 2> alone.log | cut -c1-1500
-          grep -A14 "click starts" alone.log | grep -E "starts|visible, enabled|performing|action done|retry|not stable|intercepts" | cut -c1-160 | head -40
-          echo "== with the other tests"
-          (for i in 1 2 3 4 5; do node scripts/smoke.mjs blocks > load.log 2>&1; done) & LOAD=$!
-          sleep 5; SHOW=3000 SECONDS=170 DEBUG=pw:api node scripts/debug-click.mjs 2> loaded.log | cut -c1-1500
-          kill $LOAD; grep -A14 "click starts" loaded.log | grep -E "starts|visible, enabled|performing|action done|retry|not stable|intercepts" | cut -c1-160 | head -80
+          SHOW=2500 SECONDS=200 node scripts/debug-click.mjs | cut -c1-1500
+          echo "== no trace"; TRACE=0 SHOW=99999 SECONDS=80 node scripts/debug-click.mjs | cut -c1-300

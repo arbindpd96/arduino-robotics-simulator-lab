@@ -1,4 +1,5 @@
 import { chromium } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { noStore } from './no-store.mjs';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000',
@@ -24,16 +25,83 @@ const URL0 = process.env.APP_URL || 'http://localhost:3000',
   },
   all = Object.keys(text),
   scenarios = {
-    small: ['v4000'],
-    largest: ['l5900', 'v4000'],
-    all: [...all, 'v4000'],
-    wide: ['p15000', 'v4000']
+    small: { list: ['v4000'] },
+    largest: { list: ['l5900', 'v4000'] },
+    'largest, then gc': { list: ['l5900', 'v4000'], gc: true },
+    'largest, then 3 s': { list: ['l5900', 'v4000'], wait: 3000 },
+    'only garbage': { list: ['v4000'], garbage: true },
+    'garbage, gc': { list: ['v4000'], garbage: true, gc: true },
+    'plain page': { plain: true },
+    'plain page, garbage': { plain: true, garbage: true }
   };
+const litter = () => {
+  const name = 'a'.repeat(50000),
+    keep = new Map();
+  for (let i = 0; i < 18000; i++) keep.set([name, i].join(' '), i);
+  return keep.size;
+};
+const root = {};
+async function usage() {
+  const { processInfo } = await root.cdp.send('SystemInfo.getProcessInfo'),
+    out = new Map();
+  for (const { id, type } of processInfo.filter(p => p.type === 'renderer')) {
+    try {
+      const f = (await readFile(`/proc/${id}/stat`, 'utf8')).split(') ')[1].split(' ');
+      out.set(id, [+f[11] * 10, +f[12] * 10, +f[7], +f[9]]);
+    } catch {}
+  }
+  return out;
+}
+async function used(before) {
+  const now = await usage();
+  return [...now]
+    .map(([id, v]) => v.map((x, i) => x - (before.get(id)?.[i] ?? 0)))
+    .filter(v => v[0] + v[1] > 100)
+    .map(v => `user ${v[0]} ms, system ${v[1]} ms, page faults ${v[2]}, from disk ${v[3]}`)
+    .join(' + ');
+}
+function inside(trace) {
+  const main = trace.traceEvents
+    .filter(e => e.ph === 'X' && e.name === 'UpdateLayoutTree')
+    .sort((a, b) => b.dur - a.dur)[0];
+  if (!main) return '';
+  const rest = new Map();
+  for (const e of trace.traceEvents) {
+    if (e.ph !== 'X' || e.pid !== main.pid || e.ts < main.ts || e.ts > main.ts + main.dur || e === main) continue;
+    const k = `${e.tid === main.tid ? 'main' : 'other'} ${e.name}`,
+      t = rest.get(k) ?? { n: 0, ms: 0 };
+    t.n++;
+    t.ms += (e.dur ?? 0) / 1000;
+    rest.set(k, t);
+  }
+  const list = [...rest].sort((a, b) => b[1].ms - a[1].ms).slice(0, 14);
+  return `      longest UpdateLayoutTree: ${Math.round(main.dur / 1000)} ms, processor ${Math.round((main.tdur ?? 0) / 1000)} ms\n      inside: ${list.map(([k, t]) => `${k} ${Math.round(t.ms)} ms/${t.n}`).join(' | ')}`;
+}
+/** The same work with no code of the app: many elements get a new style after much garbage. */
+async function plainPage(name, page, garbage) {
+  await page.setContent('<style>.x #p{color:red}#p.off{display:none}</style><div id=p class=off></div>');
+  await page.evaluate(() => {
+    document.getElementById('p').innerHTML =
+      '<div title="Click"><i class="t">int</i> v <i class="n">1</i></div>'.repeat(20000);
+  });
+  if (garbage) await page.evaluate(litter);
+  const use = await usage(),
+    ms = await page.evaluate(() => {
+      const s = performance.now();
+      document.getElementById('p').className = '';
+      document.body.className = 'x';
+      document.body.getBoundingClientRect();
+      return Math.round(performance.now() - s);
+    });
+  console.log(`ok   ${name}: ${ms} ms | ${await used(use)}`);
+  await page.context().close();
+}
 
 const browser = await chromium.launch({ channel: process.env.CHANNEL || 'chrome' });
 console.log(browser.version());
+root.cdp = await browser.newBrowserCDPSession();
 
-function summary(trace, from) {
+function summary(trace) {
   const names = new Map(),
     total = new Map();
   for (const e of trace.traceEvents) {
@@ -79,13 +147,14 @@ function hot({ nodes, samples, timeDeltas }) {
   return `      self: ${top(self)}\n      with calls: ${top(whole)}`;
 }
 
-async function once(name, list) {
+async function once(name, { list = [], gc, wait, garbage, plain }) {
   const context = await browser.newContext({ viewport: { width: 1500, height: 900 } });
   await noStore(context);
   await context.route('**/api/check', r => r.fulfill({ json: { status: 'unavailable', diagnostics: [] } }));
   const page = await context.newPage(),
     cdp = await context.newCDPSession(page);
   if (process.env.SLOW) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
+  if (plain) return plainPage(name, page, garbage);
   await page.goto(URL0 + '/project/new?view=blocks');
   await page.locator('.bcanvas .blk').first().waitFor({ timeout: 60000 });
   await page.evaluate(() => {
@@ -132,6 +201,9 @@ async function once(name, list) {
       app.blocks.sync();
       document.body.getBoundingClientRect();
     }, text[k]);
+  if (garbage) await page.evaluate(litter);
+  if (wait) await page.waitForTimeout(wait);
+  if (gc) await cdp.send('HeapProfiler.collectGarbage');
   const metrics = async () => {
       const { metrics: m } = await cdp.send('Performance.getMetrics'),
         get = k => m.find(q => q.name === k)?.value;
@@ -150,11 +222,21 @@ async function once(name, list) {
         'viz',
         'gpu',
         'disabled-by-default-devtools.timeline',
-        'loading'
+        'loading',
+        'v8',
+        'v8.gc',
+        'devtools.timeline,v8',
+        'disabled-by-default-v8.gc',
+        'blink_gc',
+        'cppgc',
+        'blink',
+        'blink.style'
       ]
     });
   }
-  const start = Date.now();
+  console.log('      before: ' + (await metrics()));
+  const use = await usage(),
+    start = Date.now();
   let error = '';
   console.error(`--- ${name} click starts`);
   await page
@@ -168,13 +250,16 @@ async function once(name, list) {
     .locator('.ed')
     .waitFor({ timeout: 60000 })
     .catch(() => (seen = false));
+  const cost = await used(use);
   const visible = Date.now() - start,
     late = ms > +(process.env.SHOW ?? 4000) || error;
-  console.log(`${late ? 'LATE' : 'ok  '} ${name}: click ${ms} ms, the code shows after ${visible} ms ${seen}`);
+  console.log(
+    `${late ? 'LATE' : 'ok  '} ${name}: click ${ms} ms, the code shows after ${visible} ms ${seen} | ${cost}`
+  );
   if (traced) {
     const trace = JSON.parse((await browser.stopTracing()).toString()),
       { profile } = await cdp.send('Profiler.stop');
-    if (late) console.log(hot(profile) + '\n' + summary(trace));
+    if (late) console.log(hot(profile) + '\n' + inside(trace) + '\n' + summary(trace));
   }
   if (late) {
     if (error) console.log(error);
