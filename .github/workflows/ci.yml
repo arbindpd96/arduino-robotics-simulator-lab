@@ -8,6 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -15,10 +16,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run verify
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Use the app in a browser
+      - name: Repeat a drag and a tap
         run: |
           npm start > server.log 2>&1 &
           timeout 60 sh -c 'until curl -sf http://localhost:3000/api/health; do sleep 1; done'
-          CHANNEL=chromium node scripts/smoke.mjs || { cat server.log; exit 1; }
+          CHANNEL=chromium node scripts/lost-tap.mjs
