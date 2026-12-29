@@ -24,9 +24,4 @@ jobs:
           timeout 60 sh -c 'until curl -sf http://localhost:3000/api/health; do sleep 1; done'
           export CHANNEL=chromium
           nproc; free -m | head -2; fc-list | wc -l; fc-match monospace
-          echo "== steps"; SECONDS=40 node scripts/debug-steps.mjs | grep -v plain | cut -c1-300
-          echo "== click"; TRACE=0 SHOW=99999 SECONDS=40 node scripts/debug-click.mjs 2>/dev/null | grep -v before | cut -c1-200
-          echo "== the test with the other block tests"
-          for i in 1 2; do node scripts/smoke.mjs blocks | grep -E "FAIL|no large|new style|5900|after the largest|an edit" | cut -c1-250; done
-          echo "== the test alone"
-          for i in 1 2 3 4 5; do node scripts/smoke.mjs "no large sketch" | grep -E "^(ok|FAIL)"; done
+          SECONDS=120 timeout 460 node scripts/debug-rules.mjs | cut -c1-900
