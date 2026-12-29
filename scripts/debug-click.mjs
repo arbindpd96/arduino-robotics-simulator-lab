@@ -36,9 +36,9 @@ const URL0 = process.env.APP_URL || 'http://localhost:3000',
   };
 const litter = () => {
   const name = 'a'.repeat(50000),
-    keep = new Map();
-  for (let i = 0; i < 18000; i++) keep.set([name, i].join(' '), i);
-  return keep.size;
+    keep = [];
+  for (let i = 0; i < 18000; i++) keep.push([name, i].join(' '));
+  return keep.length;
 };
 const root = {};
 async function usage() {
@@ -272,7 +272,7 @@ async function once(name, { list = [], gc, wait, garbage, plain }) {
 }
 
 const end = Date.now() + (+process.env.SECONDS || 60) * 1000,
-  which = (process.env.ONLY || Object.keys(scenarios).join()).split(',');
+  which = (process.env.ONLY?.split(',') ?? Object.keys(scenarios));
 do for (const name of which) if (Date.now() < end) await once(name, scenarios[name]);
 while (Date.now() < end);
 await browser.close();
