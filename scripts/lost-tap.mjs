@@ -55,7 +55,7 @@ async function once(p, cdp, v) {
   const app = v.page === 'app';
   if (app)
     await p.evaluate(t => { const A = window.AS.app; A.editor.setCode(t); A.undoL = []; A.blocks.sync(); A.push(A.step('x')); document.querySelector('.bcanvas').scrollTop = 0; }, BLINK);
-  else await p.evaluate(m => { window.mode = m; }, v.mode || '');
+  else await p.evaluate(([m, a]) => { window.mode = m; document.getElementById('h').style.touchAction = a; document.getElementById('box').scrollTop = 0; }, [v.mode || '', v.action || 'none']);
   await p.waitForTimeout(500);
   await p.evaluate(() => { window.log.length = 0; });
   const mid = async s => { const r = await p.locator(s).first().boundingBox(); return [r.x + Math.min(20, r.width / 2), r.y + r.height / 2]; };
@@ -64,7 +64,8 @@ async function once(p, cdp, v) {
   const at = i => ({ x: x + ((tx - x) * i) / 8, y: y + ((ty + 14 - y) * i) / 8 });
   if (v.drag === 'cdp') {
     await send('touchStart', [{ x, y }]);
-    for (let i = 1; i <= 8; i++) await send('touchMove', [at(i)]);
+    for (let i = 1; i <= 8; i++) { await send('touchMove', [at(i)]); if (v.step) await p.waitForTimeout(v.step); }
+    if (v.rest) { await p.waitForTimeout(v.rest); if (v.still) await send('touchMove', [{ x: at(8).x + 1, y: at(8).y }]); }
     await send('touchEnd', []);
   } else if (v.drag === 'mouse') {
     await p.mouse.move(x, y); await p.mouse.down();
@@ -86,20 +87,21 @@ async function once(p, cdp, v) {
   return { early: !early, lost: !early && !(await seen()), log: early ? null : await p.evaluate(() => [...window.log]) };
 }
 const base = { page: 'app', drag: 'cdp', gap: 0, tap: 'locator' },
+  bareBase = { ...base, page: 'bare' },
   variants = {
-    'app drag': base,
-    'app no drag': { ...base, drag: '' },
-    'app mouse drag': { ...base, drag: 'mouse' },
-    'app gap 50': { ...base, gap: 50 },
-    'app gap 300': { ...base, gap: 300 },
-    'app gap 1000': { ...base, gap: 1000 },
-    'app tap by cdp': { ...base, tap: 'cdp' },
-    'app tap by cdp 60 ms': { ...base, tap: 'cdp', hold: 60 },
-    'bare drag': { ...base, page: 'bare' },
-    'bare drag, replaced': { ...base, page: 'bare', mode: 'replace' },
-    'bare no drag': { ...base, page: 'bare', drag: '' },
-    'bare gap 300': { ...base, page: 'bare', gap: 300 },
-    'bare tap by cdp 60 ms': { ...base, page: 'bare', tap: 'cdp', hold: 60 }
+    'bare flick': bareBase,
+    'bare rest 50': { ...bareBase, rest: 50 },
+    'bare rest 150': { ...bareBase, rest: 150 },
+    'bare rest 150, then 1 px': { ...bareBase, rest: 150, still: true },
+    'bare slow, 100 ms for each move': { ...bareBase, step: 100 },
+    'bare touch-action auto': { ...bareBase, action: 'auto' },
+    'bare gap 100': { ...bareBase, gap: 100 },
+    'bare gap 150': { ...bareBase, gap: 150 },
+    'bare gap 200': { ...bareBase, gap: 200 },
+    'bare gap 250': { ...bareBase, gap: 250 },
+    'app flick': base,
+    'app rest 150': { ...base, rest: 150 },
+    'app rest 150, tap by cdp 60 ms': { ...base, rest: 150, tap: 'cdp', hold: 60 }
   },
   names = Object.keys(variants).filter(n => !only || only.split('|').includes(n)),
   sum = Object.fromEntries(names.map(n => [n, { tries: 0, early: 0, lost: 0, error: 0 }])),
@@ -117,7 +119,7 @@ await Promise.all(
           p.cdp ??= await p.context().newCDPSession(p);
           const r = await once(p, p.cdp, v);
           s.tries++; s.early += r.early; s.lost += r.lost;
-          if (r.early && (shown[n] = (shown[n] || 0) + 1) <= 2) console.log(`\n${r.lost ? 'LOST' : 'LATE'} ${n}\n  ${r.log.slice(-45).join('\n  ')}`);
+          if (r.early && (shown[n] = (shown[n] || 0) + 1) <= 0) console.log(`\n${r.lost ? 'LOST' : 'LATE'} ${n}\n  ${r.log.slice(-45).join('\n  ')}`);
         } catch (e) { s.error++; if (s.error < 3) console.log('error', n, String(e).split('\n')[0]); }
       }
       for (const p of Object.values(pages)) await p.context().close();

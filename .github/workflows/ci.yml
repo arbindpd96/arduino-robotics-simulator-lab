@@ -22,4 +22,5 @@ jobs:
         run: |
           npm start > server.log 2>&1 &
           timeout 60 sh -c 'until curl -sf http://localhost:3000/api/health; do sleep 1; done'
-          CHANNEL=chromium node scripts/lost-tap.mjs
+          SECONDS_=130 CHANNEL=chromium node scripts/lost-tap.mjs
+          SECONDS_=100 CHANNEL=chromium-headless-shell node scripts/lost-tap.mjs
