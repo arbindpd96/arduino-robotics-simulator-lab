@@ -31,7 +31,8 @@
     grid-template-columns: 0 minmax(0, 1fr) 0 minmax(300px, var(--blockw, clamp(420px, 54vw, 960px)));
   }
 }
-[data-view='blocks'] #code {
+/* In the two views. If not, a change of the view gives each element of the sketch a new style. */
+#code {
   container: code / inline-size;
 }
 [data-view='blocks'] #editor {

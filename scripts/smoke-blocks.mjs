@@ -1095,6 +1095,31 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
       return t;
     },
+    async 'blocks: a change of the view does not give the full sketch a new style'() {
+      const t = await blocks('/project/new'),
+        { page } = t,
+        browser = page.context().browser(),
+        view = name => page.locator('.views').getByRole('button', { name, exact: true }).click(),
+        cdp = await page.context().newCDPSession(page),
+        { frameTree } = await cdp.send('Page.getFrameTree');
+      await view('Code');
+      await page.evaluate(async () => {
+        window.AS.app.editor.setCode(`${'int a;\n'.repeat(4000)}void setup() {\n}\n\nvoid loop() {\n}\n`);
+        window.AS.app.compile();
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      await browser.startTracing(page, { categories: ['devtools.timeline'] });
+      for (const name of ['Blocks', 'Code', 'Blocks']) await view(name);
+      const { traceEvents } = JSON.parse((await browser.stopTracing()).toString()),
+        counts = traceEvents
+          .filter(e => e.name === 'UpdateLayoutTree' && e.args.beginData?.frame === frameTree.frame.id)
+          .map(e => e.args.elementCount),
+        most = Math.max(...counts),
+        all = await page.locator('#code *').count();
+      ok(counts.length, 'the trace has no style work');
+      ok(most < all / 2, `${most} of ${all} elements get a new style`);
+      return t;
+    },
     async 'blocks: the list of a field with the keyboard and a finger'() {
       const text =
           'int light = 1;\nint water = 2;\n\nvoid setup() {\n}\n\nvoid loop() {\n  light = 3;\n  delay(light);\n}\n',
