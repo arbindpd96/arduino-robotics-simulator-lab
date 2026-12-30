@@ -1,6 +1,6 @@
 {
   "name": "arduino-simulator",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "private": true,
   "type": "module",
   "description": "Learn Arduino and robotics in the browser: a circuit editor, a virtual Uno, a debugger and 26 lessons.",

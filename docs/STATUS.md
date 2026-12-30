@@ -15,7 +15,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] API tests for the server routes
 - [x] CI file and licence
 - [ ] Skills `add-part` and `add-lesson`
-- [ ] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
+- [x] `docs/DECISIONS.md`
+- [ ] `docs/ARCHITECTURE.md`
 
 ## M1. Workbench
 - [x] Hover cards for each pin, board area, hole and part, Explain tool, key I, list of ports
@@ -99,7 +100,12 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] A middle click on "Start with blocks" on the home page does not save the view (`BlocksLink.tsx`)
 - [x] A change of the view keeps the boxes of the text field (`app/blocks.css`). Chromium 161 makes them slowly for a long sketch, and more slowly each time.
 - [ ] A phone tab and the layout with no code hide `#code` with `display: none`. In Chromium 161, a sketch of 3000 lines then needs more than 1 second to show again.
+- [ ] Chromium 161 keeps the old lines of the text field, so a block edit in a very long sketch can need more than 1 second. With 2900 calls, the same edit took 470 to 1722 ms on a fast Mac. The change of the text field alone took 90 to 1069 ms, and about 15 ms in Chrome 159 (`splice()` in `lib/ui/editor.js`). The speed test clears the memory first, so it does not show this (`scripts/speed.mjs`).
 - [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
+
+### Version 2.5.1: exact texts
+- [x] The home page, the README and `CLAUDE.md` say only what is true
+- [x] `attachInterrupt()` with `LOW` repeats while the pin is low (`lib/engine/rt/scheduler.js`)
 
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
@@ -129,4 +135,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1771 unit tests, 123 sketches and the build. 97 browser tests.
+30 Dec 2026: format, lint, typecheck, 1778 unit tests, 123 sketches and the build. 98 browser tests.

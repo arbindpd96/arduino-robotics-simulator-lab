@@ -1,5 +1,6 @@
 // The browser tests of the block view. scripts/smoke.mjs runs them.
 import AS from '../lib/engine/index.js';
+import { fair } from './speed.mjs';
 
 const DESKTOP = { viewport: { width: 1500, height: 900 } },
   PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -57,14 +58,6 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
       await t.page.locator('.bcanvas .blk').first().waitFor();
       return t;
     },
-    /** How many times slower this computer is than the one that set the limits. */
-    slowness = page =>
-      page.evaluate(() => {
-        const start = performance.now();
-        let n = 0;
-        for (let i = 0; i < 2e7; i++) n += Math.sqrt(i);
-        return n && Math.max(1, (performance.now() - start) / 30);
-      }),
     /** A sketch with n variables and n blocks. */
     variables = n =>
       `${Array.from({ length: n }, (_, i) => `int v${i} = ${i};\n`).join('')}\nvoid setup() {\n}\n\nvoid loop() {\n${'  delay(v1);\n'.repeat(n)}}\n`,
@@ -1059,34 +1052,55 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
           answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }
         }),
         { page } = t;
+      await page.evaluate(() => {
+        window.time = work => {
+          const start = performance.now();
+          work();
+          document.body.getBoundingClientRect();
+          return performance.now() - start;
+        };
+        window.selectLast = () => {
+          const { blocks } = window.AS.app,
+            last = blocks.tree.all.findLast(q => q.body && !q.block.fixed);
+          if (last) blocks.select(last.block.key);
+          return !!last;
+        };
+      });
+      const answer = async (name, work, value) => {
+          const limit = new Promise(done => setTimeout(done, 20000 * (+process.env.SLOW || 1))),
+            r = await Promise.race([fair(page, work, value), limit]);
+          ok(r, `${name}: the page does not answer`);
+          return { ...r, fair: r.ms / r.slower };
+        },
+        show = r => `${Math.round(r.ms)} ms (slowness ${r.slower.toFixed(1)}, fair ${Math.round(r.fair)})`,
+        open = text => {
+          const { app } = window.AS;
+          app.editor.setCode(text);
+          const ms = window.time(() => app.blocks.sync());
+          return { ms, shows: window.selectLast(), elements: document.querySelectorAll('.blocks *').length };
+        },
+        copy = () => ({ ms: window.time(() => window.AS.app.blocks.copy()) }),
+        removeCopy = () => {
+          const { blocks } = window.AS.app;
+          blocks.remove(blocks.selected);
+          window.selectLast();
+        };
       for (const [name, text, shows] of cases) {
-        const slower = await slowness(page),
-          work = page.evaluate(text => {
-            const { app } = window.AS,
-              time = work => {
-                const start = performance.now();
-                work();
-                document.body.getBoundingClientRect();
-                return performance.now() - start;
-              };
-            app.editor.setCode(text);
-            const open = time(() => app.blocks.sync()),
-              e = app.blocks.tree.all.findLast(q => q.body && !q.block.fixed);
-            if (e) app.blocks.select(e.block.key);
-            return {
-              open: Math.round(open),
-              edit: e ? Math.round(time(() => app.blocks.copy())) : 0,
-              shows: !!e,
-              elements: document.querySelectorAll('.blocks *').length
-            };
-          }, text),
-          r = await Promise.race([work, new Promise(done => setTimeout(done, 20000 * (+process.env.SLOW || 1)))]);
-        ok(r, `${name}: the page does not answer`);
-        console.log(`     ${name}: open ${r.open} ms, edit ${r.edit} ms, ${r.elements} elements`);
-        ok(r.open < 2000 * slower && r.edit < 2000 * slower, `${name} is too slow: ${JSON.stringify(r)}`);
+        const r = await answer(name, open, text),
+          edits = [];
+        while (r.shows && edits.length < 3) {
+          edits.push(await answer(name, copy));
+          await page.evaluate(removeCopy);
+        }
+        console.log(
+          `     ${name}: open ${show(r)}, edits ${edits.map(show).join(', ') || 'none'}, ${r.elements} elements`
+        );
+        const edit = edits.sort((a, b) => a.fair - b.fair)[1];
+        ok(r.fair < 2000, `${name} opens too slowly: ${show(r)}`);
+        ok(!edit || edit.fair < 2000, `${name}: an edit is too slow: ${edits.map(show).join(', ')}`);
         ok(r.shows === shows, `${name}: the view shows ${r.shows ? 'blocks' : 'no blocks'}`);
         if (shows) await drawn(page, name);
-        else await page.getByText('This sketch is too large for the blocks.').waitFor({ timeout: 8000 * slower });
+        else await page.getByText('This sketch is too large for the blocks.').waitFor({ timeout: 8000 * r.slower });
       }
       await page.locator('.bbroken').getByRole('button', { name: 'Show the code' }).click();
       ok(await page.locator('.ed').isVisible(), 'the button does not show the code');
@@ -1095,27 +1109,35 @@ export const blockTests = ({ open, load, ok, named, taskLink, handIn }) => {
     async 'blocks: a change of the view stays fast for a long sketch'() {
       let t;
       for (const options of [DESKTOP, PHONE]) {
-        await t?.page.context().close();
+        if (t) {
+          ok(!t.errors.length, t.errors.join());
+          await t.page.context().close();
+        }
         t = await blocks('/project/new', {
           ...options,
           answers: { '**/api/check': { status: 'unavailable', diagnostics: [] } }
         });
-        const { page } = t,
-          limit = 1000 * (await slowness(page)),
-          times = await page.evaluate(text => {
+        const { times, slower } = await fair(
+          t.page,
+          text => {
             const { app } = window.AS;
             app.editor.setCode(text);
             app.blocks.sync();
             document.body.getBoundingClientRect();
-            return [false, true, false, true, false, true].map(open => {
+            const times = [false, true, false, true, false, true].map(open => {
               const start = performance.now();
               app.blocks.set(open);
               document.body.getBoundingClientRect();
               return Math.round(performance.now() - start);
             });
-          }, variables(4000));
-        console.log(`     ${options.viewport.width} pixels wide: ${times.join(', ')} ms`);
-        ok(Math.max(...times) < limit, `a change of the view is too slow: ${times.join(', ')} ms`);
+            return { times };
+          },
+          variables(4000)
+        );
+        console.log(
+          `     ${options.viewport.width} pixels wide: ${times.join(', ')} ms, slowness ${slower.toFixed(1)}`
+        );
+        ok(Math.max(...times) < 1000 * slower, `a change of the view is too slow: ${times.join(', ')} ms`);
       }
       return t;
     },

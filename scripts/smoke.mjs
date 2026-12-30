@@ -761,6 +761,41 @@ const tests = {
     await page.getByText(/^The first \d+ lines are the same\.$/).waitFor();
     return t;
   },
+  async 'the panel for a real Uno has the tag Beta'() {
+    const kinds = { 'Send to my Uno': [true, true], 'Use my Uno': [true, false], 'Use a real Uno': [false, false] };
+    let t;
+    for (const width of [1280, 390]) {
+      if (t) {
+        ok(!t.errors.length, t.errors.join());
+        await t.page.context().close();
+      }
+      t = await open('/project/new', { viewport: { width, height: 844 } });
+      const { page } = t,
+        panel = page.locator('.uno');
+      await page.evaluate(() => window.AS.app.uno.ready);
+      for (const [title, how] of Object.entries(kinds)) {
+        await page.evaluate(([web, maker]) => {
+          const { uno } = window.AS.app;
+          Object.assign(uno, { web, maker });
+          uno.open();
+          uno.show();
+        }, how);
+        await panel.getByRole('heading', { name: title, exact: true }).waitFor();
+        await panel.getByText('This function has no test with a real board yet.').waitFor();
+        const [tag, close] = await Promise.all(
+          [panel.getByText('Beta', { exact: true }), panel.getByRole('button', { name: 'Close' })].map(q =>
+            q.boundingBox()
+          )
+        );
+        ok(tag && tag.x + tag.width <= close.x && close.x + close.width <= width, `${title}: no place at ${width} px`);
+        ok(
+          (await page.evaluate(() => window.AS.app.bReal.getAttribute('aria-label'))) === title,
+          'the button has a different name'
+        );
+      }
+    }
+    return t;
+  },
   async 'keypad with a mouse and the keyboard'() {
     const t = await open('/example/keypad', { viewport: { width: 1280, height: 860 } }),
       { page } = t;

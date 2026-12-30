@@ -4168,6 +4168,14 @@ body:not([data-layout='learn']) .coach .tostep {
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
+.uno header .tag {
+  margin: 0 auto 0 8px;
+}
+.uno .beta {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink2);
+}
 .uno h2 {
   margin: 0;
   font: 700 17px/1.3 var(--head);

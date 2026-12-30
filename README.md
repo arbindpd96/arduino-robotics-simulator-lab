@@ -239,12 +239,16 @@ Then open **http://localhost:3000**. Your projects stay in the `data` folder on 
 
 ## Send your sketch to a real Uno
 
-![The panel Send to my Uno: the board is connected, the circuit is correct and the sketch runs on the real Uno](docs/media/real-uno.png)
+**(beta)** This function has no test with a real board yet.
+
+![The panel Send to my Uno with a simulated board: it is connected, the simulator finds no problem in the circuit, and the sketch runs](docs/media/real-uno.png)
+
+The picture shows a simulated board.
 
 | Function | Website | Your own copy |
 |---|---|---|
 | Parts list, wire list and circuit check | Yes | Yes |
-| Wire test: a small sketch tries each part and tells you what to look at | File for the Arduino IDE | One click |
+| Wire test: a small sketch tries your parts and tells you what to look at | File for the Arduino IDE | One click |
 | Send the sketch to the Uno | With the Arduino IDE | One click |
 | Text and plot of the real Uno beside the simulator | Yes | Yes |
 
@@ -265,9 +269,11 @@ You need Chrome or Edge on a computer. A phone cannot connect to the Uno.
 If a sketch needs a library, the app shows the command that installs it.
 
 > [!NOTE]
-> This function is new. Its tests use a simulated board and the real Arduino compiler. If your board does not work, open an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
+> This function is in beta. Its tests use a simulated board and the real Arduino compiler. There is no test with a real board yet. Tell us in an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues) if it works or not.
 
 ## How it works
+
+How it works inside: [There is no Arduino in here](https://arbindprasad.dev/blogs/how-the-arduino-simulator-works), on the compiler, the clock, the circuit solver and the limits.
 
 ```mermaid
 flowchart LR
@@ -279,7 +285,7 @@ flowchart LR
 ```
 
 - **The circuit is real math.** The solver calculates the voltage and current of each part. An LED without a resistor gets too much current, and the app tells you.
-- **The time is real.** The virtual Uno runs at the speed of your clock.
+- **The time is real.** The virtual Uno runs at the speed of your clock. A slow computer can fall behind. Then the app shows the speed in percent.
 - **The numbers are real.** `int` has 16 bits, so `1000 * 60` gives -5536, as on the Uno.
 - **A second compiler checks your sketch.** If your computer has `clang++` or `g++`, the app shows its messages in the Problems tab.
 

@@ -10,7 +10,7 @@
 | RS | Resistance that follows the environment |
 | AO | Output voltage that follows the environment |
 | DO | Digital output module with a threshold |
-| TIM | Timed one-wire protocol through `proto/` |
+| TIM | Timed one-wire protocol. The library reads the part directly (`io` in `sim.js`) |
 | I2C, SPI, UART | Bus device with the byte-level interface |
 | BJT, MOS | Transistor element |
 | RLY | Coil resistance and contacts |
@@ -126,6 +126,6 @@
 
 ## Engine additions
 - **Solver:** MOSFET, zener, op-amp limit, regulator, relay contact, current limit.
-- **Buses:** byte-level I2C (extend the present one), SPI, UART, one-wire, in `proto/`.
+- **Buses:** byte-level I2C (extend the present one), SPI, UART, one-wire.
 - **Libraries, both engines:** see M2. For P2 and P3 add: MFRC522, HX711, Adafruit_BMP280, PCF8574, LiquidCrystal, AccelStepper, SD, TinyGPS++, Adafruit_PWMServoDriver.
 - **U8g2:** not in the JS engine, because it is too large. Adafruit_SSD1306 is the supported choice. U8g2 works in "Real chip" mode.

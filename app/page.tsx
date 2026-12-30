@@ -353,17 +353,22 @@ export default async function Home() {
         <section id="real" className={styles.real}>
           <div className={styles.in}>
             <div>
-              <h2>When it works, send it to a real Uno</h2>
+              <h2>
+                When it works, send it to a real Uno <span className={styles.beta}>Beta</span>
+              </h2>
               <ul>
                 <li>The app lists the parts and each wire, with a box to mark.</li>
                 <li>It checks the circuit for dangerous faults first.</li>
-                <li>A wire test tries each real part and tells you which wire is wrong.</li>
+                <li>
+                  A wire test tries your real parts. It names a part that gives no signal, so you can check its wires.
+                </li>
                 <li>You see the text of your real Uno beside the text of the simulator.</li>
               </ul>
               <p>
                 This website gives you the .ino file for the Arduino IDE.{' '}
                 <a href={`${REPO}#send-your-sketch-to-a-real-uno`}>Your own copy of the app</a> sends the sketch with
-                one click. Use Chrome or Edge on a computer.
+                one click. Use Chrome or Edge on a computer. The picture shows a simulated board. This function has no
+                test with a real board yet.
               </p>
               <Link className={styles.onTeal} href="/example/weather">
                 Open the weather station
@@ -371,7 +376,7 @@ export default async function Home() {
             </div>
             <Image
               src={real}
-              alt="The panel Send to my Uno: the board is connected, the circuit is correct, and the sketch runs on the real Uno"
+              alt="The panel Send to my Uno with a simulated board: it is connected, the simulator finds no problem in the circuit, and the sketch runs"
               sizes="(max-width: 860px) 100vw, 760px"
             />
           </div>
