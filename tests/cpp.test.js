@@ -259,6 +259,11 @@ export default ({ AS, test, eq, ok, run, print }) => {
       ['abcd', 'aXcd', '4', '05:  7|8  |ff']
     ],
     [
+      'String replace changes separators and keeps sensor values',
+      `String readings = "1,44,1"; readings.replace(',', ';'); Serial.println(readings);`,
+      ['1;44;1']
+    ],
+    [
       'String functions',
       'String s = " Abc "; s.trim(); s += 5; s.toUpperCase(); s.replace("B", "--"); Serial.println(s); s[0] = \'z\'; Serial.println(s); Serial.println(s.charAt(1)); s.remove(1, 2); Serial.println(s); if (s == "zC5") Serial.println("same"); Serial.println(s.startsWith("z"));',
       ['A--C5', 'z--C5', '-', 'zC5', 'same', '1']
