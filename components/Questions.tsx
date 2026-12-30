@@ -10,7 +10,7 @@ const QUESTIONS: [string, string][] = [
   ],
   [
     'How do I send my sketch to a real Uno?',
-    'Click Use my Uno. In some browsers, the button is Use a real Uno. The app checks your circuit and gives you the file for the Arduino IDE. A copy of the app on your own computer sends the sketch with one click.'
+    'Click Use my Uno. In some browsers, the button is Use a real Uno. The app checks your circuit and gives you the file for the Arduino IDE. A copy of the app on your own computer sends the sketch with one click. This function is in beta: it has no test with a real board yet.'
   ],
   [
     'Is the Arduino simulator free?',

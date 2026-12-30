@@ -353,7 +353,9 @@ export default async function Home() {
         <section id="real" className={styles.real}>
           <div className={styles.in}>
             <div>
-              <h2>When it works, send it to a real Uno</h2>
+              <h2>
+                When it works, send it to a real Uno <span className={styles.beta}>Beta</span>
+              </h2>
               <ul>
                 <li>The app lists the parts and each wire, with a box to mark.</li>
                 <li>It checks the circuit for dangerous faults first.</li>
@@ -365,7 +367,8 @@ export default async function Home() {
               <p>
                 This website gives you the .ino file for the Arduino IDE.{' '}
                 <a href={`${REPO}#send-your-sketch-to-a-real-uno`}>Your own copy of the app</a> sends the sketch with
-                one click. Use Chrome or Edge on a computer. The picture shows a simulated board.
+                one click. Use Chrome or Edge on a computer. The picture shows a simulated board. This function has no
+                test with a real board yet.
               </p>
               <Link className={styles.onTeal} href="/example/weather">
                 Open the weather station

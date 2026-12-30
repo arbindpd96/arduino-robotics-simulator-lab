@@ -239,6 +239,8 @@ Then open **http://localhost:3000**. Your projects stay in the `data` folder on 
 
 ## Send your sketch to a real Uno
 
+**(beta)** This function has no test with a real board yet.
+
 ![The panel Send to my Uno with a simulated board: it is connected, the simulator finds no problem in the circuit, and the sketch runs](docs/media/real-uno.png)
 
 The picture shows a simulated board.
@@ -267,7 +269,7 @@ You need Chrome or Edge on a computer. A phone cannot connect to the Uno.
 If a sketch needs a library, the app shows the command that installs it.
 
 > [!NOTE]
-> This function is new. Its tests use a simulated board and the real Arduino compiler. If your board does not work, open an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues).
+> This function is in beta. Its tests use a simulated board and the real Arduino compiler. There is no test with a real board yet. Tell us in an [issue](https://github.com/arbindpd96/arduino-robotics-simulator-lab/issues) if it works or not.
 
 ## How it works
 

@@ -8,6 +8,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 - `attachInterrupt()` now works with `LOW`. The function repeats while the pin is low, as on the Uno. Before, the app did not call it and gave no message.
 - The home page and the README say that the picture of the panel "Send to my Uno" shows a simulated board.
+- The function for a real Uno has the tag **Beta**, because it has no test with a real board yet.
 - The home page says what the wire test does. It names a part that gives no signal, and you check its wires.
 - The questions on the home page give the correct name of the button for a real Uno.
 - The README says that a slow computer can fall behind the real time. The app then shows the speed in percent.
