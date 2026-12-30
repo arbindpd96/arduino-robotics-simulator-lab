@@ -330,6 +330,20 @@ export default ({ AS, test, near, eq, ok, run }) => {
         .join()
     );
   });
+  test('a wire between two pins connects both pins', () => {
+    const code =
+      'void setup() { pinMode(4, OUTPUT); pinMode(2, INPUT); } void loop() { digitalWrite(4, digitalRead(2)); }';
+    const empty = p =>
+      AS.lintCircuit(p.done(code), AS.cpp.compile(code).meta)
+        .filter(q => q.code === 'P_PIN_EMPTY')
+        .map(q => q.refs[0].uno);
+    eq(empty(AS.mk().wire('4', '2')), [], 'pin 4 to pin 2');
+    eq(empty(AS.mk().wire('4', 'a5').wire('b5', '2')), [], 'through the breadboard');
+    eq(empty(AS.mk().wire('4', 'RESET').wire('2', 'GND1')), [], 'RESET and GND');
+    eq(empty(AS.mk().wire('4', '4')), [4, 2], 'pin 4 to pin 4');
+    eq(empty(AS.mk().wire('4', '7')), [2], 'pin 4 to pin 7');
+    eq(empty(AS.mk()), [4, 2], 'no wire');
+  });
   test('LCD that is not connected', () => {
     const s = run(
       '#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2); void setup() { lcd.init(); } void loop() {}'
