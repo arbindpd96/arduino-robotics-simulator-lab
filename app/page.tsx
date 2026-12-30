@@ -15,7 +15,7 @@ import AS from '@/lib/engine/index.js';
 import { bench, benchHtml } from '@/lib/home/draw.js';
 import { raceCode, RANGE, START } from '@/lib/home/race.js';
 import { list } from '@/lib/server/store';
-import { REPO, SITE } from '@/lib/site';
+import { ABOUT, AUTHOR, REPO, SITE, STORY } from '@/lib/site';
 import '@/lib/ui/editor.js';
 import real from '@/docs/media/real-uno.png';
 import canvas from '@/docs/media/canvas.png';
@@ -572,11 +572,16 @@ export default async function Home() {
           </p>
           <nav aria-label="Project">
             <Link href="/class">Class mode for teachers</Link>
+            <Link href={STORY}>How it was built</Link>
             <a href={REPO}>GitHub</a>
             <a href={`${REPO}/issues/new/choose`}>Report an error</a>
             <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>Help to build it</a>
             <a href={`${REPO}/blob/main/CHANGELOG.md`}>Version {pkg.version}</a>
           </nav>
+          <p className={styles.credit}>
+            <a href={AUTHOR.url}>Built by {AUTHOR.name}</a>
+            <a href={ABOUT}>About this project</a>
+          </p>
         </div>
       </footer>
       <div className={styles.bar}>

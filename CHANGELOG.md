@@ -2,6 +2,20 @@
 
 Each version has a tag on the `main` branch and a release on GitHub.
 
+## 2.6.0
+
+**How it was built**
+
+- **A new page:** [How it was built](https://arduino-robotics-simulator-lab.vercel.app/how-it-was-built) shows the parts of the simulator and the story of its versions. A link is at the end of the home page.
+- The end of the home page names the author and has a link to the page about this project.
+
+**Corrections**
+
+- `String.replace()` works with characters, for example `text.replace(',', ';')`. Before, it replaced the numbers of the characters. Thanks to @AndreLBGit.
+- `String.concat()` works with a character.
+- `startsWith()`, `endsWith()`, `equals()`, `equalsIgnoreCase()` and `compareTo()` need a text. With a number or one character, such as `','`, they give a clear error. The hint tells you to use double quotes or `String(value)`.
+- Two pins with a wire to each other do not give a false warning.
+
 ## 2.5.1
 
 **Corrections**

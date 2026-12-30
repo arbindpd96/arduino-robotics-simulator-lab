@@ -79,7 +79,7 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
         ['Example', 'example'],
         ['My own circuit', 'free']
       ]) {
-        await page.getByRole('radio', { name, exact: true }).check({ force: true });
+        await page.getByRole('radio', { name, exact: true }).check();
         const task = await makeLink(page);
         ok(task?.start.type === type, `the link of "${name}" is not correct`);
         ok(task.text === 'Use two pins.' && task.group === '7B', 'the instructions are not in the link');
@@ -93,7 +93,7 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
       const changed = await makeLink(page);
       ok(changed.project.code === '// A new start', 'the link has the old circuit');
       ids.push(changed.id);
-      await page.getByRole('radio', { name: 'Lesson' }).check({ force: true });
+      await page.getByRole('radio', { name: 'Lesson' }).check();
       await page.getByRole('combobox').selectOption({ index: 4 });
       ids.push((await makeLink(page)).id);
       ok(new Set(ids).size === 7, 'a different start has the id of an old task');
@@ -112,7 +112,7 @@ export const classTests = ({ open, load, ok, student: { named, handIn: handInWor
         localStorage.setItem('as.mine', JSON.stringify([{ id: 'free-1', name: 'Large', t: 1 }]));
         localStorage.setItem('as.p.free-1', JSON.stringify({ ...project, code }));
       }, ownCircuit);
-      await page.getByRole('radio', { name: 'My own circuit' }).check({ force: true });
+      await page.getByRole('radio', { name: 'My own circuit' }).check();
       await page.getByRole('button', { name: 'Make the link' }).click();
       await page.getByText('This circuit is too large for a link.').waitFor();
       await fits(page);

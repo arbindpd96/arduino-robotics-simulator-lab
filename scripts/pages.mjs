@@ -1,7 +1,9 @@
 // Reads the HTML that the server sends, as a search engine does. It needs the address of a server that runs.
 import { linksOf, pageAt } from '../lib/pages.js';
+import { ABOUT, ARTICLE, AUTHOR, STORY } from '../lib/site.ts';
 
 const LINKS = ['lesson', 'build', 'challenge', 'example'];
+const isAuthor = who => who?.name === AUTHOR.name && who.url === AUTHOR.url;
 const count = (html, find) => html.match(find)?.length ?? 0;
 const plain = html =>
   html
@@ -32,15 +34,23 @@ function faults(path, html) {
       LINKS.every(kind => html.includes(`href="/${kind}/`)),
       'no links to each kind of page'
     );
-    need(html.includes('href="/class"'), 'no link to /class');
+    for (const link of ['/class', STORY, AUTHOR.url, ABOUT])
+      need(html.includes(`href="${link}"`), `no link to ${link}`);
+    need(text.includes(`Built by ${AUTHOR.name}`), 'the author is not in the text');
+    need(isAuthor(app?.author), 'the author is not in the search data');
     need(html.length < 300000, `the HTML has ${html.length} characters`);
     return bad;
   }
-  if (path === '/class') {
+  if (path === '/class' || path === STORY) {
     need(text.length > 1500, `only ${text.length} characters of text`);
     need(type('BreadcrumbList')?.itemListElement.length === 2, 'no BreadcrumbList');
     need(/<meta name="description" content="[^"]{70,155}"/.test(html), 'no description');
     need(!/<meta name="robots" content="[^"]*noindex/.test(html), 'the page is not in the search index');
+    if (path === STORY) {
+      need(isAuthor(type('TechArticle')?.author), 'the author is not in the search data');
+      need(html.includes(`href="${ARTICLE}"`), 'no link to the full article');
+      need(!/[\u2013\u2014]/.test(text), 'the text has a long dash');
+    }
     return bad;
   }
   const page = pageAt(path);
@@ -67,6 +77,7 @@ export async function checkPages(server) {
     titles = new Set(),
     bad = [];
   if (!paths.includes('/class') || paths.includes('/class/review')) bad.push('the class pages are not correct');
+  if (!paths.includes(STORY)) bad.push(`${STORY} is not in the sitemap`);
   if (paths.length < 60) bad.push(`the sitemap has only ${paths.length} pages`);
   await Promise.all(
     paths.map(async path => {

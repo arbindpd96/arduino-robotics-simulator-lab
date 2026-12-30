@@ -921,6 +921,36 @@ const tests = {
     await t.page.waitForURL('**/lesson/*');
     return t;
   },
+  async 'how it was built: the links, two widths, two themes and the keyboard'() {
+    const t = await open('/', { viewport: { width: 1280, height: 800 } }),
+      { page } = t,
+      foot = page.locator('footer');
+    ok(await foot.getByRole('link', { name: 'Built by Arbind Prasad' }).isVisible(), 'no author on the home page');
+    ok(await foot.getByRole('link', { name: 'About this project' }).isVisible(), 'no link about the project');
+    await foot.getByRole('link', { name: 'How it was built' }).click();
+    await page.getByRole('heading', { level: 1, name: 'How it was built' }).waitFor();
+    const colors = new Set();
+    for (const colorScheme of ['light', 'dark'])
+      for (const width of [1280, 390]) {
+        await page.emulateMedia({ colorScheme });
+        await page.setViewportSize({ width, height: 844 });
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `too wide at ${width}`);
+        colors.add(await page.locator('main').evaluate(e => getComputedStyle(e).color));
+      }
+    ok(colors.size === 2, 'the dark theme has the same text color');
+    // Tab goes through each link in its order, and each link shows its focus.
+    await load(page);
+    const links = await page.locator('a').count();
+    for (let i = 0; i < links; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(() => {
+        const e = document.activeElement;
+        return [[...document.querySelectorAll('a')].indexOf(e), getComputedStyle(e).outlineStyle];
+      });
+      ok(at[0] === i && at[1] !== 'none', `Tab ${i + 1} is at link ${at[0] + 1} with outline ${at[1]}`);
+    }
+    return t;
+  },
   async 'home page: the race and the burned LED'() {
     const t = await open('/', { viewport: { width: 1360, height: 860 } }),
       set = (name, v) =>

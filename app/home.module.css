@@ -1338,6 +1338,16 @@
   flex-wrap: wrap;
   gap: 8px 22px;
 }
+.page .foot .credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  width: 100%;
+  max-width: none;
+}
+.credit a {
+  padding: 4px 0;
+}
 .bar {
   display: none;
 }

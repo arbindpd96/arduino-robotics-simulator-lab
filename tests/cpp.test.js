@@ -405,6 +405,22 @@ export default ({ AS, test, eq, ok, run, print }) => {
       }
   });
 
+  test('String.concat needs one value', () => {
+    for (const [args, message] of [
+      ['', "too few arguments to function 'String::concat'"],
+      ['"a", "b"', "too many arguments to function 'String::concat'"],
+      ['f', "'f' is a function"],
+      ['f()', 'void value not ignored as it ought to be']
+    ]) {
+      const code = `void f() {} void setup() { String s = "a"; s.concat(${args}); } void loop() {}`;
+      eq(
+        AS.cpp.compile(code).diagnostics.map(d => d.message),
+        [message],
+        `concat(${args})`
+      );
+    }
+  });
+
   // Errors while the sketch runs
   const stops = [
     ['int a[3]; int i = 5; a[i] = 1;', "The index 5 is outside 'a' (size 3)."],
