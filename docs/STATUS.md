@@ -100,6 +100,7 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] A middle click on "Start with blocks" on the home page does not save the view (`BlocksLink.tsx`)
 - [x] A change of the view keeps the boxes of the text field (`app/blocks.css`). Chromium 161 makes them slowly for a long sketch, and more slowly each time.
 - [ ] A phone tab and the layout with no code hide `#code` with `display: none`. In Chromium 161, a sketch of 3000 lines then needs more than 1 second to show again.
+- [ ] Chromium 161 keeps the old lines of the text field, so a block edit in a very long sketch can need more than 1 second. With 2900 calls, the same edit took 470 to 1722 ms on a fast Mac. The change of the text field alone took 90 to 1069 ms, and about 15 ms in Chrome 159 (`splice()` in `lib/ui/editor.js`). The speed test clears the memory first, so it does not show this (`scripts/speed.mjs`).
 - [ ] Test the blocks with a real screen reader, on a real phone, and in Firefox and Safari. The present tests use Chrome with touch mode.
 
 ### Version 2.5.1: exact texts
