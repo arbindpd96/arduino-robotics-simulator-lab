@@ -259,9 +259,24 @@ export default ({ AS, test, eq, ok, run, print }) => {
       ['abcd', 'aXcd', '4', '05:  7|8  |ff']
     ],
     [
+      'String replace changes separators and keeps sensor values',
+      `String readings = "1,44,1"; readings.replace(',', ';'); Serial.println(readings);`,
+      ['1;44;1']
+    ],
+    [
       'String functions',
       'String s = " Abc "; s.trim(); s += 5; s.toUpperCase(); s.replace("B", "--"); Serial.println(s); s[0] = \'z\'; Serial.println(s); Serial.println(s.charAt(1)); s.remove(1, 2); Serial.println(s); if (s == "zC5") Serial.println("same"); Serial.println(s.startsWith("z"));',
       ['A--C5', 'z--C5', '-', 'zC5', 'same', '1']
+    ],
+    [
+      'String concat adds each type as text',
+      `String s = "a"; char c = ';'; byte b = 65; char w[] = "hi"; s.concat(','); s.concat(c); s.concat(44); s.concat(b); s.concat(2.5); s.concat(true); s.concat(w); s.concat(String("!")); s.concat(F("?")); Serial.println(s);`,
+      ['a,;44652.501hi!?']
+    ],
+    [
+      'String search and print keep the type of a character',
+      `String s = "a,44"; Serial.println(s.indexOf(',')); Serial.println(s.indexOf(44)); Serial.println(s.lastIndexOf('4')); Serial.println(s.startsWith("a,")); Serial.println(s.endsWith(String(44))); Serial.println(s.equals("a,44")); Serial.print(','); Serial.println(44);`,
+      ['1', '1', '3', '1', '1', '1', ',44']
     ],
     [
       'recursion',
@@ -380,6 +395,31 @@ export default ({ AS, test, eq, ok, run, print }) => {
         'messages: ' + r.diagnostics.map(q => q.message).join(' | ')
       );
     });
+
+  test('String comparisons need a text', () => {
+    for (const name of ['equals', 'equalsIgnoreCase', 'startsWith', 'endsWith', 'compareTo'])
+      for (const value of ["','", '44']) {
+        const code = `String s = "44"; Serial.println(s.${name}(${value}));`;
+        const d = AS.cpp.compile(S(code)).diagnostics;
+        ok(d.length === 1 && d[0].message.includes(`'${name}(`), `${name}(${value}): ${d[0] && d[0].message}`);
+      }
+  });
+
+  test('String.concat needs one value', () => {
+    for (const [args, message] of [
+      ['', "too few arguments to function 'String::concat'"],
+      ['"a", "b"', "too many arguments to function 'String::concat'"],
+      ['f', "'f' is a function"],
+      ['f()', 'void value not ignored as it ought to be']
+    ]) {
+      const code = `void f() {} void setup() { String s = "a"; s.concat(${args}); } void loop() {}`;
+      eq(
+        AS.cpp.compile(code).diagnostics.map(d => d.message),
+        [message],
+        `concat(${args})`
+      );
+    }
+  });
 
   // Errors while the sketch runs
   const stops = [

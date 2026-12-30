@@ -120,6 +120,8 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ## M5. Real compiler and real board
 - [x] The compiler of the simulator gives a clear error for very deep nesting: `lib/engine/cpp/parser.js`, `tests/cpp.test.js`
+- [x] String functions keep the type of a character, and a comparison with a number gives an error: `lib/engine/cpp/compiler.js`, `tests/cpp.test.js`
+- [x] A wire between two Uno pins connects both pins: `lib/engine/sim/problems.js`, `tests/circuit.test.js`
 - [x] Server build with arduino-cli (`lib/server/build.ts`, `app/api/build`)
 - [x] Send to a real Uno with Web Serial (`lib/board/`, `lib/ui/uno.js`), wire test (`lib/engine/learn/wiretest.js`)
 - [ ] Test with a real board. The present tests use `scripts/pretend-uno.js`.
@@ -139,4 +141,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1778 unit tests, 123 sketches and the build. 99 browser tests: 98 passed in the full run on a busy computer. "class: a link for each kind of start" failed there one time, then it passed 8 of 8 times.
+30 Dec 2026: format, lint, typecheck, 1786 unit tests, 123 sketches and the build. 99 browser tests: 98 passed in the full run on a busy computer. "class: a link for each kind of start" failed there one time, then it passed 8 of 8 times.

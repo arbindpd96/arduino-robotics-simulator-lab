@@ -330,6 +330,35 @@ export default ({ AS, test, near, eq, ok, run }) => {
         .join()
     );
   });
+  test('a wire between two pins connects both pins', () => {
+    const code =
+      'void setup() { pinMode(4, OUTPUT); pinMode(2, INPUT); } void loop() { digitalWrite(4, digitalRead(2)); }';
+    const empty = p =>
+      AS.lintCircuit(p.done(code), AS.cpp.compile(code).meta)
+        .filter(q => q.code === 'P_PIN_EMPTY')
+        .map(q => q.refs[0].uno);
+    eq(empty(AS.mk().wire('4', '2')), [], 'pin 4 to pin 2');
+    eq(empty(AS.mk().wire('4', 'a5').wire('b5', '2')), [], 'through the breadboard');
+    eq(empty(AS.mk().wire('4', 'RESET').wire('2', 'GND1')), [], 'RESET and GND');
+    eq(empty(AS.mk().wire('4', '4')), [4, 2], 'pin 4 to pin 4');
+    eq(empty(AS.mk().wire('4', '7')), [2], 'pin 4 to pin 7');
+    eq(empty(AS.mk()), [4, 2], 'no wire');
+  });
+  test('SDA is the same pin as A4, so a wire between them connects nothing', () => {
+    const { meta } = AS.cpp.compile('void setup() {} void loop() { analogRead(A4); }'),
+      found = p => AS.lintCircuit(p.done(''), meta).map(q => [q.code, q.refs[0].uno]);
+    eq(found(AS.mk().wire('A4', 'SDA')), [['P_PIN_EMPTY', 18]], 'A4 to SDA');
+    eq(found(AS.mk().wire('A4', 'A5')), [['P_PIN_NO_CODE', 19]], 'A4 to A5');
+  });
+  test('a wire between two pins shows a pin with no code and the pins of Serial', () => {
+    const found = (p, code) =>
+      AS.lintCircuit(p.done(code), AS.cpp.compile(code).meta).map(q => [q.code, q.refs[0].uno]);
+    const out = 'void setup() { pinMode(4, OUTPUT); } void loop() {}',
+      serial = 'void setup() { Serial.begin(9600); } void loop() {}';
+    eq(found(AS.mk().wire('4', '7'), out), [['P_PIN_NO_CODE', 7]], 'pin 4 to pin 7');
+    eq(found(AS.mk().wire('0', '1'), serial), [['P_SERIAL_PINS', 0]], 'pin 0 to pin 1');
+    eq(found(AS.mk(), serial), [], 'no wire');
+  });
   test('LCD that is not connected', () => {
     const s = run(
       '#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2); void setup() { lcd.init(); } void loop() {}'

@@ -13,6 +13,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 - `String.replace()` works with characters, for example `text.replace(',', ';')`. Before, it replaced the numbers of the characters. Thanks to @AndreLBGit.
 - `String.concat()` works with a character.
+- `startsWith()`, `endsWith()`, `equals()`, `equalsIgnoreCase()` and `compareTo()` need a text. With a number or one character, such as `','`, they give a clear error. The hint tells you to use double quotes or `String(value)`.
 - Two pins with a wire to each other do not give a false warning.
 
 ## 2.5.1
