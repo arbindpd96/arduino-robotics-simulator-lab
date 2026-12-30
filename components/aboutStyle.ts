@@ -85,6 +85,32 @@ body:not(:has(#about)) .aboutitem {
   background: var(--panel2);
   font: 0.875rem/1.55 var(--mono);
 }
+.about > section + section {
+  margin-top: 32px;
+}
+.about img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--r2);
+}
+.about-diagram {
+  border: 1px solid var(--line);
+}
+.about-drawing {
+  box-sizing: content-box;
+  margin-top: 24px;
+  padding: 20px;
+  background: #f2f0e8;
+}
+.about-why,
+.about-by {
+  color: var(--ink2);
+}
+.about-by {
+  margin-top: 20px;
+  font-size: 0.9375rem;
+}
 .about-turn {
   display: flex;
   flex-wrap: wrap;

@@ -111,6 +111,17 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] The page `/how-it-was-built` (`app/how-it-was-built/`), the author at the end of the home page and in the search data (`AUTHOR` in `lib/site.ts`), with checks in `scripts/pages.mjs` and `scripts/smoke.mjs`
 - [x] Version 2.6.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 
+### Version 2.7.0: easier to find
+- [x] A page for each part that a page uses (`lib/part-pages.js`, `app/part/`, `components/TextFrame.tsx`, `lib/home/box.js`)
+- [x] A lesson and an example show the connections, the circuit diagram and the sketch (`lib/pages.js`, `app/diagrams/`, `components/About.tsx`)
+- [x] The date of the last change of each page, in the text, the sitemap and the search data (`scripts/dates.mjs`, `lib/page-dates.js`, `lib/dates.js`)
+- [x] `/llms.txt` (`app/llms.txt/`), and the name of the website and the version in the search data (`components/Questions.tsx`)
+- [x] The public home page is a file (`app/page.tsx`), and the workbench does not move when the app starts (`app/lab.css`)
+- [x] Checks in `tests/pages.test.js` and `scripts/pages.mjs`
+- [x] Version 2.7.0 in `package.json`, and the list of changes in `CHANGELOG.md`
+- [ ] The owner sends the sitemap again in Google Search Console, and adds the website to Bing Webmaster Tools
+- [ ] On a slow phone, a page with a workbench shows its largest text after about 4 seconds. The app code is large.
+
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -141,4 +152,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1786 unit tests, 123 sketches and the build. 99 browser tests.
+30 Dec 2026: format, lint, typecheck, 1789 unit tests, 123 sketches and the build. 99 browser tests.

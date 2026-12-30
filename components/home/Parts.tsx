@@ -1,7 +1,10 @@
 // All parts of the simulator. Each drawing is a file, because a drawing in the page comes two times: as HTML and as React data.
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { parts } from '@/lib/catalog';
-import { partSvg } from '@/lib/home/draw.js';
+import { drawingBox } from '@/lib/home/box.js';
+import { pageAt } from '@/lib/pages.js';
+import { partPath } from '@/lib/part-pages.js';
 import styles from '@/app/home.module.css';
 
 const SCALE = 0.74, // pixels for each unit, equal for all parts
@@ -18,19 +21,9 @@ const names: Record<string, string> = {
 };
 
 export function Part({ kind, scale = SCALE }: { kind: string; scale?: number }) {
-  const { box, html } = partSvg(kind),
-    [width, height] = box.slice(2).map(n => Math.round(n * scale));
-  // The arm of the servo leaves its box, and an image cuts it there.
-  if (kind === 'servo')
-    return (
-      <svg
-        viewBox={box.join(' ')}
-        width={width}
-        height={height}
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
+  const [width, height] = drawingBox(kind)
+    .slice(2)
+    .map(n => Math.round(n * scale));
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/drawings/${kind}.svg`} width={width} height={height} alt="" loading="lazy" />;
 }
@@ -44,12 +37,25 @@ export default function Parts({ children }: { children: ReactNode }) {
           <ul>
             {parts
               .filter(p => p.group === group && p.kind !== 'breadboard-full')
-              .map(p => (
-                <li key={p.kind}>
-                  <Part kind={p.kind} />
-                  <span>{names[p.kind] ?? p.name}</span>
-                </li>
-              ))}
+              .map(p => {
+                const tile = (
+                  <>
+                    <Part kind={p.kind} />
+                    <span>{names[p.kind] ?? p.name}</span>
+                  </>
+                );
+                return (
+                  <li key={p.kind}>
+                    {pageAt(partPath(p.kind)) ? (
+                      <Link href={partPath(p.kind)} prefetch={false}>
+                        {tile}
+                      </Link>
+                    ) : (
+                      tile
+                    )}
+                  </li>
+                );
+              })}
           </ul>
         </section>
       ))}

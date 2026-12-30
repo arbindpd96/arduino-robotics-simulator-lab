@@ -70,7 +70,7 @@ One short record for each decision.
 
 - **Decision:** the home page shows the parts as images from `/drawings/<kind>.svg`.
 - **Reason:** Next.js sends a drawing in the page two times: as HTML and as data for React. The page had 474 kB and now has 265 kB.
-- **Limit:** the arm of the servo leaves its box, so this drawing stays in the page.
+- **Since 2.7.0:** the files of the servo and the remote control have room for the arm and the lamp (`lib/home/box.js`). All drawings are files.
 
 ## 13. The multimeter is a tool and a real load (29 Dec 2026)
 
@@ -102,3 +102,43 @@ One short record for each decision.
 - **Endless loops:** an edit cannot make a count block endless if its start, limit and step are numbers (`lib/engine/blocks/turns.js`). A counter that is too large for its type is also endless.
 - **Limit:** the engine does not know the numbers in variables and sensors. After an edit, `while (0 + b < goal)` or a step of `digitalRead(2)` can be endless.
 - **Text from a stranger:** no word of a sketch is the key of a plain object. Very deep text gives an error or a code block.
+
+## 16. A lesson page shows its sketch and its circuit (30 Dec 2026)
+
+- **Decision:** the text of a lesson has the connections, the circuit diagram, the reason of each step and the complete sketch. An example gets the connections and the diagram. It had its sketch before.
+- **Reason:** a person who searches for a circuit wants the wires and the code. Before, a lesson page had 178 to 346 words, no wires and no code.
+- **Not a new answer:** the help of each lesson step already shows the answer in the workbench.
+- **Rule:** a project and a robot challenge are tasks. Their text shows no sketch, no connections, no diagram and no reason. `tests/pages.test.js` checks this.
+- **One source:** the page uses `AS.connections` and `AS.diagram`, as the workbench does. The diagram is a file from `/diagrams/<page>.svg`.
+- **Limit:** lessons 1 and 4 have no wires, so they have no diagram.
+
+## 17. A part has a page if a page uses it (30 Dec 2026)
+
+- **Decision:** `lib/part-pages.js` makes one page for each part that a lesson, a project, a challenge or an example uses. Now 34 of 37 parts have a page.
+- **Reason:** people search for a part by its name or number, for example HC-SR04. The page gives the legs, the settings and the connections in a lesson.
+- **No empty pages:** a part that no page uses gets no page. Its page could not show connections or links.
+- **One source:** the texts are the hover texts of `AS.info` and the fields `about`, `real` and `bom` of the part. The page has no second copy of a text.
+- **No workbench:** the page is plain text in `components/TextFrame.tsx`. It loads no app code, so it is fast on a phone.
+- **A new part:** it gets its page when a lesson or an example uses it. Add a search title to `PARTS` in `lib/titles.js`.
+
+## 18. The date of a page comes from its text (30 Dec 2026)
+
+- **Decision:** `node scripts/dates.mjs` writes `lib/page-dates.js`. Each page has a short number of its text and the date of its last change.
+- **Reason:** Google uses the date of a sitemap only if it is always true. The date of the build is not the date of the text.
+- **Use:** the text of the page, the sitemap and the search data show the same date.
+- **Proof:** `tests/pages.test.js` fails if a text is newer than its date. The message gives the command.
+- **Limit:** the home page, the class page and the story page use their source files. A change of their code also gives a new date.
+
+## 19. The public home page is a file (30 Dec 2026)
+
+- **Decision:** the home page reads the data folder only on your own computer. On Vercel, Next.js makes the page one time, at the build.
+- **Reason:** the public website has no data folder. The server made the same page again for each visit, and no cache kept it.
+- **How:** `app/page.tsx` calls `connection()` if `VERCEL` is not set. The progress of a learner on the website comes from the browser, as before.
+
+## 20. A map for AI assistants, and no promise (30 Dec 2026)
+
+- **Decision:** `/llms.txt` lists each public page with one sentence, and says what the simulator cannot do.
+- **Reason:** it costs one small route, and some AI tools read it. It uses the texts of `lib/pages.js`.
+- **No promise:** no large search engine says that it uses this file. Google says that its search does not need it.
+- **Not done:** a second file with the full text of all pages. The pages are plain HTML already.
+- **Search data:** the FAQ data stays, but Google shows no FAQ result since 2026. A rating or a review is not in the data, because the project has none.

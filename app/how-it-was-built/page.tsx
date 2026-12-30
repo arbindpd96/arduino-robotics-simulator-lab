@@ -2,14 +2,17 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import home from '@/app/home.module.css';
-import Brand from '@/components/Brand';
 import frame from '@/components/class/class.module.css';
 import JsonLd from '@/components/JsonLd';
+import TextFrame from '@/components/TextFrame';
 import blocks from '@/docs/media/blocks-sensor.png';
+import { dateOf, longDate } from '@/lib/dates.js';
 import { ABOUT, ARTICLE, AUTHOR, card, REPO, SITE, STORY } from '@/lib/site';
 import styles from './story.module.css';
 
 const TITLE = 'How it was built: inside the Arduino simulator',
+  PUBLISHED = '2026-12-30',
+  CHANGED = dateOf(STORY) ?? PUBLISHED,
   DESCRIPTION =
     'See how a C++ sketch moves a virtual robot in your browser: the compiler, the clock, the circuit solver, the parts and the story of each version.';
 export const metadata: Metadata = {
@@ -95,12 +98,14 @@ const data = [
     ]
   },
   {
-    '@type': 'TechArticle',
+    '@type': ['Article', 'TechArticle'],
     headline: TITLE,
     description: DESCRIPTION,
     url: SITE + STORY,
     image: `${SITE}/og/how-it-was-built.png`,
     inLanguage: 'en',
+    datePublished: PUBLISHED,
+    dateModified: CHANGED,
     author: AUTHOR
   }
 ];
@@ -116,131 +121,112 @@ const Arrow = ({ both }: { both?: boolean }) => (
 
 export default function StoryPage() {
   return (
-    <div className={`${home.page} ${frame.page}`}>
-      <header className={home.top}>
-        <div className={home.in}>
-          <Link className={home.brand} href="/">
-            <Brand />
-          </Link>
-          <nav className={frame.nav} aria-label="Page">
-            <Link href="/#lessons">Lessons</Link>
-            <a href={REPO}>GitHub</a>
-          </nav>
-        </div>
+    <TextFrame className={`${home.in} ${styles.main}`}>
+      <header className={frame.head}>
+        <nav aria-label="Breadcrumb">
+          <Link href="/">Home</Link> / <span aria-current="page">How it was built</span>
+        </nav>
+        <h1>How it was built</h1>
+        <p className={home.lead}>
+          You write a sketch, and a robot moves on your screen. There is no Arduino chip behind it. This page shows what
+          works inside, and how the project grew.
+        </p>
       </header>
-      <main className={`${home.in} ${frame.main} ${styles.main}`}>
-        <header className={frame.head}>
-          <nav aria-label="Breadcrumb">
-            <Link href="/">Home</Link> / <span aria-current="page">How it was built</span>
-          </nav>
-          <h1>How it was built</h1>
-          <p className={home.lead}>
-            You write a sketch, and a robot moves on your screen. There is no Arduino chip behind it. This page shows
-            what works inside, and how the project grew.
-          </p>
-        </header>
 
-        <section>
-          <h2>From your sketch to a moving robot</h2>
-          <figure className={styles.figure}>
-            <div
-              className={styles.flow}
-              role="img"
-              aria-label="Drawing with five boxes. Your sketch goes to the compiler, and then to the virtual Uno. The virtual Uno and the circuit solver exchange data. The circuit solver and the parts exchange data."
-            >
-              {FLOW.map(({ name, text, both }, i) => (
-                <div key={name} className={styles.stop}>
-                  {i > 0 && <Arrow both={both} />}
-                  <div className={styles.box}>
-                    <b>{name}</b>
-                    <span>{text}</span>
-                  </div>
+      <section>
+        <h2>From your sketch to a moving robot</h2>
+        <figure className={styles.figure}>
+          <div
+            className={styles.flow}
+            role="img"
+            aria-label="Drawing with five boxes. Your sketch goes to the compiler, and then to the virtual Uno. The virtual Uno and the circuit solver exchange data. The circuit solver and the parts exchange data."
+          >
+            {FLOW.map(({ name, text, both }, i) => (
+              <div key={name} className={styles.stop}>
+                {i > 0 && <Arrow both={both} />}
+                <div className={styles.box}>
+                  <b>{name}</b>
+                  <span>{text}</span>
                 </div>
-              ))}
-            </div>
-            <figcaption>
-              Data goes in the two directions between the Uno, the circuit and the parts. A button can change a pin, and
-              a pin can change an LED.
-            </figcaption>
-          </figure>
-          <dl className={styles.parts}>
-            {PARTS.map(([name, text]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{text}</dd>
               </div>
             ))}
-          </dl>
-        </section>
-
-        <section>
-          <h2>The story, version by version</h2>
-          <ol className={styles.story}>
-            {STEPS.map(([day, title, text]) => (
-              <li key={title}>
-                <span>{day}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p>
-            The <a href={`${REPO}/blob/main/CHANGELOG.md`}>list of changes</a> has all versions. The{' '}
-            <a href={`${REPO}/blob/main/docs/DECISIONS.md`}>list of decisions</a> gives the reasons.
-          </p>
-        </section>
-
-        <section className={styles.choice}>
-          <div>
-            <h2>One decision: blocks are a view of the code</h2>
-            <p>
-              The C++ text is the only truth. The app reads the text and draws it as blocks. When you move a block, the
-              app moves its lines in the text. Your other code and your comments stay.
-            </p>
-            <p>
-              We did not use Blockly, because it keeps its own data and does not read C++. Two copies of one sketch can
-              become different. With one text, the lessons, the checks and the files always agree.
-            </p>
           </div>
-          <Image
-            src={blocks}
-            alt="A motion alarm in the simulator. The circuit is at the left. The same sketch shows as colored blocks and as C++ code. One block and its line are marked."
-            sizes="(max-width: 860px) 100vw, 720px"
-          />
-        </section>
+          <figcaption>
+            Data goes in the two directions between the Uno, the circuit and the parts. A button can change a pin, and a
+            pin can change an LED.
+          </figcaption>
+        </figure>
+        <dl className={styles.parts}>
+          {PARTS.map(([name, text]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-        <section>
-          <h2>What it cannot do</h2>
-          <ul className={styles.limits}>
-            <li>It does not run the machine code of the Uno. The time of each line is an estimate.</li>
-            <li>Many parts are simpler than real parts. A sensor for temperature gets its value from a slider.</li>
-            <li>The function for a real Uno (beta) has no test with a real board yet.</li>
-          </ul>
-        </section>
+      <section>
+        <h2>The story, version by version</h2>
+        <ol className={styles.story}>
+          {STEPS.map(([day, title, text]) => (
+            <li key={title}>
+              <span>{day}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p>
+          The <a href={`${REPO}/blob/main/CHANGELOG.md`}>list of changes</a> has all versions. The{' '}
+          <a href={`${REPO}/blob/main/docs/DECISIONS.md`}>list of decisions</a> gives the reasons.
+        </p>
+      </section>
 
-        <section className={styles.end}>
-          <h2>Do you want the details?</h2>
+      <section className={styles.choice}>
+        <div>
+          <h2>One decision: blocks are a view of the code</h2>
           <p>
-            {AUTHOR.name} built this simulator and wrote a longer article about it. You can also read{' '}
-            <a href={ABOUT}>about this project</a>.
+            The C++ text is the only truth. The app reads the text and draws it as blocks. When you move a block, the
+            app moves its lines in the text. Your other code and your comments stay.
           </p>
-          <a className={home.primary} href={ARTICLE}>
-            Read the full article
-          </a>
-        </section>
-        <JsonLd data={data} />
-      </main>
-      <footer className={home.foot}>
-        <div className={home.in}>
-          <p>Free and open source under the MIT licence.</p>
-          <nav aria-label="Project">
-            <Link href="/">Home page</Link>
-            <a href={`${REPO}/issues/new/choose`}>Report an error</a>
-          </nav>
+          <p>
+            We did not use Blockly, because it keeps its own data and does not read C++. Two copies of one sketch can
+            become different. With one text, the lessons, the checks and the files always agree.
+          </p>
         </div>
-      </footer>
-    </div>
+        <Image
+          src={blocks}
+          alt="A motion alarm in the simulator. The circuit is at the left. The same sketch shows as colored blocks and as C++ code. One block and its line are marked."
+          sizes="(max-width: 860px) 100vw, 720px"
+        />
+      </section>
+
+      <section>
+        <h2>What it cannot do</h2>
+        <ul className={styles.limits}>
+          <li>It does not run the machine code of the Uno. The time of each line is an estimate.</li>
+          <li>Many parts are simpler than real parts. A sensor for temperature gets its value from a slider.</li>
+          <li>The function for a real Uno (beta) has no test with a real board yet.</li>
+        </ul>
+      </section>
+
+      <section className={styles.end}>
+        <h2>Do you want the details?</h2>
+        <p>
+          {AUTHOR.name} built this simulator and wrote a longer article about it. You can also read{' '}
+          <a href={ABOUT}>about this project</a>.
+        </p>
+        <a className={home.primary} href={ARTICLE}>
+          Read the full article
+        </a>
+        <p className={home.small}>
+          Last change of this page: <time dateTime={CHANGED}>{longDate(CHANGED)}</time>.
+        </p>
+      </section>
+      <JsonLd data={data} />
+    </TextFrame>
   );
 }

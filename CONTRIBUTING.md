@@ -77,6 +77,10 @@ Add it at the end of `lib/engine/learn/lessons-3.js` with the function `ex`. The
 
 Add a title for search engines to `lib/titles.js`. A new lesson or project needs one too. Use the words that a student types, for example "Arduino servo motor".
 
+A part that a lesson or an example uses gets its own page. Add its title to `PARTS` in `lib/titles.js`.
+
+Then run `node scripts/dates.mjs`. It writes the date of the last change of each page with a new text.
+
 Make the picture for the link and for the home page. Start the app, then run `node scripts/media.mjs cards` and `node scripts/media.mjs drawings`. You need Google Chrome.
 
 ## Add a robot challenge

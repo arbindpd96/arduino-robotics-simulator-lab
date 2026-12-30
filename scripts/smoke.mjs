@@ -900,7 +900,7 @@ const tests = {
       data: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].length
     }));
     ok(
-      head.url && head.image && head.card === 'summary_large_image' && head.data === 2,
+      head.url && head.image && head.card === 'summary_large_image' && head.data === 3,
       'the search data is not complete'
     );
     if (!online)
