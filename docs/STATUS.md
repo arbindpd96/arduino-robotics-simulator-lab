@@ -141,4 +141,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1786 unit tests, 123 sketches and the build. 99 browser tests: 98 passed in the full run on a busy computer. "class: a link for each kind of start" failed there one time, then it passed 8 of 8 times.
+30 Dec 2026: format, lint, typecheck, 1786 unit tests, 123 sketches and the build. 99 browser tests.

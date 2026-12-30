@@ -197,7 +197,7 @@ export default function StoryPage() {
             <h2>One decision: blocks are a view of the code</h2>
             <p>
               The C++ text is the only truth. The app reads the text and draws it as blocks. When you move a block, the
-              app changes only its place in the text.
+              app moves its lines in the text. Your other code and your comments stay.
             </p>
             <p>
               We did not use Blockly, because it keeps its own data and does not read C++. Two copies of one sketch can
