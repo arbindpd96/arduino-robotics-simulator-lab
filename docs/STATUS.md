@@ -107,6 +107,10 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [x] The home page, the README and `CLAUDE.md` say only what is true
 - [x] `attachInterrupt()` with `LOW` repeats while the pin is low (`lib/engine/rt/scheduler.js`)
 
+### Version 2.6.0: how it was built
+- [x] The page `/how-it-was-built` (`app/how-it-was-built/`), the author at the end of the home page and in the search data (`AUTHOR` in `lib/site.ts`), with checks in `scripts/pages.mjs` and `scripts/smoke.mjs`
+- [x] Version 2.6.0 in `package.json`, and the list of changes in `CHANGELOG.md`
+
 ## M3. Instruments
 - [x] Multimeter with probes and fuses: `lib/engine/circuit/meter.js`, `lib/ui/meter.js`, `tests/meter.test.js`, `scripts/smoke-meter.mjs`
 - [ ] Oscilloscope, supply, function generator, logic analyser
@@ -135,4 +139,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1778 unit tests, 123 sketches and the build. 98 browser tests.
+30 Dec 2026: format, lint, typecheck, 1778 unit tests, 123 sketches and the build. 99 browser tests: 98 passed in the full run on a busy computer. "class: a link for each kind of start" failed there one time, then it passed 8 of 8 times.

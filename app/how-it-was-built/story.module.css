@@ -1,0 +1,139 @@
+/* The page "How it was built". The colors and the text sizes come from the home page. */
+.main > section {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.main h2 {
+  max-width: 20em;
+}
+.figure {
+  margin: 32px 0 0;
+}
+.figure figcaption {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--ink2);
+}
+.flow,
+.stop {
+  display: flex;
+  align-items: stretch;
+}
+.flow {
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+.stop {
+  flex: 1 1 auto;
+}
+.stop svg {
+  flex: none;
+  align-self: center;
+  margin: 0 4px;
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.box {
+  flex: 1;
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: #0b7a83;
+  color: #fff;
+}
+.stop:first-child .box {
+  background: var(--acc);
+  color: var(--onacc);
+}
+.box b {
+  display: block;
+  font: 700 1.1875rem/1.2 var(--head);
+}
+.box span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 28px 48px;
+  margin: 44px 0 0;
+}
+.parts dt {
+  font: 700 1.25rem/1.25 var(--head);
+}
+.parts dd {
+  max-width: 58ch;
+  margin: 8px 0 0;
+  color: var(--ink2);
+}
+.story {
+  margin: 32px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.story li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 4px 32px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.story li > span {
+  color: var(--ink2);
+}
+.story p {
+  margin-top: 6px;
+  color: var(--ink2);
+}
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.choice p {
+  margin-top: 18px;
+}
+.choice img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--lift);
+}
+.limits {
+  max-width: 72ch;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.limits li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.end p {
+  margin: 16px 0 24px;
+}
+
+@media (max-width: 1080px) {
+  .flow,
+  .stop {
+    flex-direction: column;
+  }
+  .stop svg {
+    margin: 10px 0;
+    rotate: 90deg;
+  }
+}
+@media (max-width: 859px) {
+  .story li,
+  .choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

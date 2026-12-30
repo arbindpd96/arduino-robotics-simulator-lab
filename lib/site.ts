@@ -4,6 +4,10 @@ const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE = host ? `https://${host}` : 'https://arduino-robotics-simulator-lab.vercel.app';
 export const NAME = 'Arduino Robotics Simulator Lab';
 export const REPO = 'https://github.com/arbindpd96/arduino-robotics-simulator-lab';
+export const AUTHOR = { '@type': 'Person', name: 'Arbind Prasad', url: 'https://arbindprasad.dev' } as const;
+export const ABOUT = `${AUTHOR.url}/projects/arduino-robotics-simulator-lab`;
+export const ARTICLE = `${AUTHOR.url}/blogs/how-the-arduino-simulator-works`;
+export const STORY = '/how-it-was-built';
 type Card = { path: string; title: string; description: string; file: string; alt: string };
 /** The data that a chat or a social site shows for a link. scripts/cards.mjs makes the pictures. */
 export const card = ({ path, title, description, file, alt }: Card) => {

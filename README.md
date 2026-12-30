@@ -273,7 +273,7 @@ If a sketch needs a library, the app shows the command that installs it.
 
 ## How it works
 
-How it works inside: [There is no Arduino in here](https://arbindprasad.dev/blogs/how-the-arduino-simulator-works), on the compiler, the clock, the circuit solver and the limits.
+How it works inside: [There is no Arduino in here](https://arbindprasad.dev/blogs/how-the-arduino-simulator-works), on the compiler, the clock, the circuit solver and the limits. For a short text with the story of the versions, read [How it was built](https://arduino-robotics-simulator-lab.vercel.app/how-it-was-built).
 
 ```mermaid
 flowchart LR

@@ -1,6 +1,6 @@
 // The questions at the end of the home page. Search engines read the same text as structured data.
 import JsonLd from '@/components/JsonLd';
-import { NAME, REPO, SITE } from '@/lib/site';
+import { AUTHOR, NAME, REPO, SITE } from '@/lib/site';
 import styles from '@/app/home.module.css';
 
 const QUESTIONS: [string, string][] = [
@@ -61,6 +61,7 @@ const data = [
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',
+    author: AUTHOR,
     inLanguage: 'en',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
