@@ -146,7 +146,7 @@ The [list of changes](CHANGELOG.md) has all versions.
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
-Below the workbench, each lesson page shows its connections, its circuit diagram and its complete sketch.
+Below the workbench, each lesson page shows its complete sketch. A lesson with wires also shows its connections and its circuit diagram.
 
 ### Projects
 
@@ -180,7 +180,7 @@ The website counts page visits with Vercel Web Analytics, without cookies. It ne
 
 37 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
 
-On the website, each part of a lesson has its own page. It shows the legs, the settings and the connections in a lesson. Open one from the list of parts on the home page.
+On the website, each part that a lesson, a project or an example uses has its own page. It shows what the part does, how you connect it and the pages that use it. Open one from the list of parts on the home page.
 
 <p align="center">
 <img src="docs/media/parts/uno.png" width="100" alt="Arduino Uno">

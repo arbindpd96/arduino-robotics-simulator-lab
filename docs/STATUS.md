@@ -113,11 +113,12 @@ Read this file first. Do the first open task. Change this file in the same commi
 
 ### Version 2.7.0: easier to find
 - [x] A page for each part that a page uses (`lib/part-pages.js`, `app/part/`, `components/TextFrame.tsx`, `lib/home/box.js`)
-- [x] A lesson and an example show the connections, the circuit diagram and the sketch (`lib/pages.js`, `app/diagrams/`, `components/About.tsx`)
+- [x] A lesson and an example show the sketch. With wires, they also show the connections and the circuit diagram (`lib/pages.js`, `app/diagrams/`, `components/About.tsx`)
 - [x] The date of the last change of each page, in the text, the sitemap and the search data (`scripts/dates.mjs`, `lib/page-dates.js`, `lib/dates.js`)
 - [x] `/llms.txt` (`app/llms.txt/`), and the name of the website and the version in the search data (`components/Questions.tsx`)
 - [x] The public home page is a file (`app/page.tsx`), and the workbench does not move when the app starts (`app/lab.css`)
 - [x] Checks in `tests/pages.test.js` and `scripts/pages.mjs`
+- [x] Corrections after the review: the frame of a picture on a phone, the number in a part heading, the words of a part page, the local date and the list of libraries
 - [x] Version 2.7.0 in `package.json`, and the list of changes in `CHANGELOG.md`
 - [ ] The owner sends the sitemap again in Google Search Console, and adds the website to Bing Webmaster Tools
 - [ ] On a slow phone, a page with a workbench shows its largest text after about 4 seconds. The app code is large.
@@ -152,4 +153,4 @@ Read this file first. Do the first open task. Change this file in the same commi
 - [ ] Raspberry Pi
 
 ## Last green run
-30 Dec 2026: format, lint, typecheck, 1789 unit tests, 123 sketches and the build. 99 browser tests.
+30 Dec 2026: format, lint, typecheck, 1791 unit tests, 123 sketches and the build. 100 browser tests.

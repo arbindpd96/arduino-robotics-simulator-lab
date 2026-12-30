@@ -112,6 +112,32 @@ export default ({ AS, test, eq, ok }) => {
     ok(sonar.lists[0].title === 'Connections in the lesson Measure a distance' && sonar.lists[0].items.length === 4);
     ok(sonar.lists[0].items.every(t => t.includes('SONAR1')));
   });
+  test('Pages: a part heading has the number of the real part, and a word has the meaning of the page', () => {
+    const heading = id => pageAt(partPath(id)).heading,
+      words = p => p.terms.find(t => t.title === 'Words')?.items.map(i => i.word) ?? [];
+    eq(heading('sonar'), 'Arduino part: Distance sensor (HC-SR04)');
+    eq(heading('servo'), 'Arduino part: Servo motor (SG90)');
+    eq(heading('74hc595'), 'Arduino part: Shift register (74HC595)');
+    eq(
+      ['robot', 'dht11', 'relay-module', 'breadboard-half', 'resistor'].map(heading),
+      ['Robot car', 'DHT11 sensor', 'Relay module', 'Breadboard', 'Resistor'].map(name => `Arduino part: ${name}`)
+    );
+    for (const p of pagesOf('part')) {
+      const start = `Arduino part: ${p.name}`,
+        number = p.heading.slice(start.length + 2, -1);
+      ok(p.heading.startsWith(start) && p.heading.length <= 45, p.heading);
+      if (p.heading !== start)
+        ok(
+          p.heading === `${start} (${number})` && p.facts.includes(`, ${number}`) && !p.name.includes(number),
+          `${p.heading}: the number is not the number of the real part`
+        );
+      if (p.id !== 'uno')
+        ok(!words(p).some(w => w === 'output' || w === 'input'), `${p.path}: a word means a pin of the Uno`);
+      if (!p.id.startsWith('breadboard')) ok(!words(p).includes('row'), `${p.path}: a word means the breadboard`);
+    }
+    ok(['output', 'input'].every(w => words(pageAt(partPath('uno'))).includes(w)));
+    ok(words(pageAt(partPath('breadboard-half'))).includes('row'));
+  });
   test('Pages: each page has the date of its last change', () => {
     eq(stale(), [], 'The text of these pages is newer than their date. Run: node scripts/dates.mjs');
     for (const p of pages) ok(/^20\d\d-[01]\d-[0-3]\d$/.test(p.date) && p.date === dateOf(p.path), p.path);

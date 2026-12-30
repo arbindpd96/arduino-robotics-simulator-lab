@@ -6,8 +6,8 @@ Each version has a tag on the `main` branch and a release on GitHub.
 
 **Easier to find**
 
-- **A page for each part.** 34 parts have their own page, for example the HC-SR04 distance sensor. It shows the legs, the settings, the connections in a lesson and the pages that use the part. Open one from the list of parts on the home page.
-- **A lesson shows its circuit and its sketch.** The text below the workbench has the connections, the circuit diagram, the reason of each step and the complete sketch. An example now has the connections and the diagram too.
+- **A page for each part.** 34 parts have their own page, for example the HC-SR04 distance sensor. A page shows what the part does, how you connect it and the pages that use it. 30 pages also show the connections in a lesson or an example. Open one from the list of parts on the home page.
+- **A lesson shows its sketch and its circuit.** The text below the workbench has the reason of each step and the complete sketch. A lesson with wires also has the connections and the circuit diagram. Lessons 1 and 4 have no wires. An example now has the connections and the diagram too.
 - A project and a robot challenge still show no solution.
 - Each page shows the author and the date of its last change. The sitemap has the same dates.
 - The home page says in one sentence what the website is. It answers two more questions.
@@ -22,6 +22,7 @@ Each version has a tag on the `main` branch and a release on GitHub.
 **Corrections**
 
 - The drawings of the servo motor and the remote control are complete. Before, the arm and the lamp were cut.
+- The list of libraries on the home page shows `RTClib` one time.
 
 ## 2.6.0
 

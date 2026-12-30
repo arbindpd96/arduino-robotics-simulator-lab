@@ -115,10 +115,12 @@ One short record for each decision.
 ## 17. A part has a page if a page uses it (30 Dec 2026)
 
 - **Decision:** `lib/part-pages.js` makes one page for each part that a lesson, a project, a challenge or an example uses. Now 34 of 37 parts have a page.
-- **Reason:** people search for a part by its name or number, for example HC-SR04. The page gives the legs, the settings and the connections in a lesson.
+- **Reason:** people search for a part by its name or number, for example HC-SR04. The page says what the part does and how you connect it. 30 pages show the connections in a lesson or an example.
 - **No empty pages:** a part that no page uses gets no page. Its page could not show connections or links.
 - **One source:** the texts are the hover texts of `AS.info` and the fields `about`, `real` and `bom` of the part. The page has no second copy of a text.
 - **No workbench:** the page is plain text in `components/TextFrame.tsx`. It loads no app code, so it is fast on a phone.
+- **Heading:** the heading has the number of the real part, for example "Distance sensor (HC-SR04)". It comes from the text of the real part, if this text is the name and the number only. Now 11 parts have it.
+- **Words:** the word list gives "output", "input" and "row" the meaning of one part. They show only on the page of the Uno or the breadboard.
 - **A new part:** it gets its page when a lesson or an example uses it. Add a search title to `PARTS` in `lib/titles.js`.
 
 ## 18. The date of a page comes from its text (30 Dec 2026)
@@ -127,7 +129,9 @@ One short record for each decision.
 - **Reason:** Google uses the date of a sitemap only if it is always true. The date of the build is not the date of the text.
 - **Use:** the text of the page, the sitemap and the search data show the same date.
 - **Proof:** `tests/pages.test.js` fails if a text is newer than its date. The message gives the command.
-- **Limit:** the home page, the class page and the story page use their source files. A change of their code also gives a new date.
+- **Date:** the command writes the date at the place of the person who runs it.
+- **Limit:** the home page, the class page and the story page use their source files and the lists of `lib/catalog.ts`. A change of their code also gives a new date.
+- **Version:** a new version number alone gives no new date. The text is the same.
 
 ## 19. The public home page is a file (30 Dec 2026)
 

@@ -90,17 +90,19 @@ body:not(:has(#about)) .aboutitem {
 }
 .about img {
   display: block;
-  max-width: 100%;
+  box-sizing: content-box;
+  max-width: calc(100% - 2 * var(--frame, 0px));
   height: auto;
   border-radius: var(--r2);
 }
 .about-diagram {
-  border: 1px solid var(--line);
+  --frame: 1px;
+  border: var(--frame) solid var(--line);
 }
 .about-drawing {
-  box-sizing: content-box;
+  --frame: 20px;
   margin-top: 24px;
-  padding: 20px;
+  padding: var(--frame);
   background: #f2f0e8;
 }
 .about-why,

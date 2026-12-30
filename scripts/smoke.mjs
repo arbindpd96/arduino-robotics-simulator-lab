@@ -10,6 +10,7 @@ import { meterTests } from './smoke-meter.mjs';
 import { togetherTests } from './smoke-together.mjs';
 import { noStore } from './no-store.mjs';
 import AS from '../lib/engine/index.js';
+import { pages } from '../lib/pages.js';
 
 const URL0 = process.env.APP_URL || 'http://localhost:3000';
 const online = !/\/\/(localhost|127\.0\.0\.1)/.test(URL0); // The server of a public website refuses its API.
@@ -470,6 +471,21 @@ const tests = {
     const t = await open('/', {});
     await checkPages(URL0);
     return t;
+  },
+  // The page cuts all that is too wide, so its width does not show a picture that leaves its column.
+  async 'text of each public page: a picture stays in its column on a phone'() {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }),
+      page = await context.newPage();
+    for (const { path } of pages.filter(p => p.picture)) {
+      await page.goto(URL0 + path);
+      const over = await page
+        .locator('#about img')
+        .evaluateAll(all =>
+          all.map(e => Math.round(e.getBoundingClientRect().right - e.parentElement.getBoundingClientRect().right))
+        );
+      ok(over.length && Math.max(...over) <= 0, `${path}: a picture is ${Math.max(...over)} px wider than its column`);
+    }
+    return { page, errors: [] };
   },
   async 'about: the text follows the workbench'() {
     const t = await open('/', { viewport: { width: 1280, height: 860 } }),
