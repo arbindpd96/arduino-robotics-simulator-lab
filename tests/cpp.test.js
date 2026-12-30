@@ -264,6 +264,16 @@ export default ({ AS, test, eq, ok, run, print }) => {
       ['A--C5', 'z--C5', '-', 'zC5', 'same', '1']
     ],
     [
+      'String concat adds each type as text',
+      `String s = "a"; char c = ';'; byte b = 65; char w[] = "hi"; s.concat(','); s.concat(c); s.concat(44); s.concat(b); s.concat(2.5); s.concat(true); s.concat(w); s.concat(String("!")); s.concat(F("?")); Serial.println(s);`,
+      ['a,;44652.501hi!?']
+    ],
+    [
+      'String search and print keep the type of a character',
+      `String s = "a,44"; Serial.println(s.indexOf(',')); Serial.println(s.indexOf(44)); Serial.println(s.lastIndexOf('4')); Serial.println(s.startsWith("a,")); Serial.println(s.endsWith(String(44))); Serial.println(s.equals("a,44")); Serial.print(','); Serial.println(44);`,
+      ['1', '1', '3', '1', '1', '1', ',44']
+    ],
+    [
       'recursion',
       'Serial.println(fib(12));',
       ['144'],
@@ -380,6 +390,15 @@ export default ({ AS, test, eq, ok, run, print }) => {
         'messages: ' + r.diagnostics.map(q => q.message).join(' | ')
       );
     });
+
+  test('String comparisons need a text', () => {
+    for (const name of ['equals', 'equalsIgnoreCase', 'startsWith', 'endsWith', 'compareTo'])
+      for (const value of ["','", '44']) {
+        const code = `String s = "44"; Serial.println(s.${name}(${value}));`;
+        const d = AS.cpp.compile(S(code)).diagnostics;
+        ok(d.length === 1 && d[0].message.includes(`'${name}(`), `${name}(${value}): ${d[0] && d[0].message}`);
+      }
+  });
 
   // Errors while the sketch runs
   const stops = [
