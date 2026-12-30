@@ -85,6 +85,34 @@ body:not(:has(#about)) .aboutitem {
   background: var(--panel2);
   font: 0.875rem/1.55 var(--mono);
 }
+.about > section + section {
+  margin-top: 32px;
+}
+.about img {
+  display: block;
+  box-sizing: content-box;
+  max-width: calc(100% - 2 * var(--frame, 0px));
+  height: auto;
+  border-radius: var(--r2);
+}
+.about-diagram {
+  --frame: 1px;
+  border: var(--frame) solid var(--line);
+}
+.about-drawing {
+  --frame: 20px;
+  margin-top: 24px;
+  padding: var(--frame);
+  background: #f2f0e8;
+}
+.about-why,
+.about-by {
+  color: var(--ink2);
+}
+.about-by {
+  margin-top: 20px;
+  font-size: 0.9375rem;
+}
 .about-turn {
   display: flex;
   flex-wrap: wrap;

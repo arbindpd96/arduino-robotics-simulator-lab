@@ -1,5 +1,6 @@
 // The live parts of the home page. The page tells the visitor what happens, so these results must stay true.
 import fs from 'node:fs';
+import { libraries } from '../lib/catalog.ts';
 import { bench, benchHtml, partSvg } from '../lib/home/draw.js';
 import { raceChallenge, raceCode, raceProject, START, tip } from '../lib/home/race.js';
 
@@ -64,6 +65,10 @@ export default ({ AS, test, ok, eq }) => {
     }
     for (const x of AS.examples)
       ok(fs.existsSync(new URL(`../public/cards/example-${x.id}.png`, import.meta.url)), x.id);
+  });
+  test('Home page: the list of libraries has each name one time', () => {
+    eq(new Set(libraries).size, libraries.length);
+    ok(['RTClib', 'Servo', 'Wire'].every(name => libraries.includes(name)));
   });
   test('Drawings: each part and the circuit have SVG text for the server', () => {
     for (const d of AS.parts.all()) {

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import Visits from '@/components/Visits';
-import { card, NAME, SITE } from '@/lib/site';
+import { card, HOME_CARD, NAME, SITE } from '@/lib/site';
 import './lab.css';
 import './blocks.css';
 
@@ -16,11 +16,10 @@ const display = localFont({
 
 const home = card({
   path: '/',
-  file: 'home',
+  ...HOME_CARD,
   title: 'Free Arduino simulator online: learn robotics and code',
   description:
-    'Learn Arduino and robotics in your browser, with no board. Build circuits, use blocks or C++ code and race a robot. 26 free lessons. No account.',
-  alt: 'A yellow robot follows the USB cable of an Arduino Uno. Text: Learn robotics. No robot needed.'
+    'Learn Arduino and robotics in your browser, with no board. Build circuits, use blocks or C++ code and race a robot. 26 free lessons. No account.'
 });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

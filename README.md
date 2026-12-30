@@ -146,6 +146,8 @@ The [list of changes](CHANGELOG.md) has all versions.
 
 Each step gets a tick when your circuit and your sketch work. The check reads the electrical result, so you can use your own solution.
 
+Below the workbench, each lesson page shows its complete sketch. A lesson with wires also shows its connections and its circuit diagram.
+
 ### Projects
 
 After the lessons you make your own machines. A project has four or five stages. The text says what the machine must do, and you decide how. The simulator checks each stage.
@@ -177,6 +179,8 @@ The website counts page visits with Vercel Web Analytics, without cookies. It ne
 ## Parts
 
 37 parts, and [more than 100 in the plan](docs/CATALOGUE.md).
+
+On the website, each part that a lesson, a project or an example uses has its own page. It shows what the part does, how you connect it and the pages that use it. Open one from the list of parts on the home page.
 
 <p align="center">
 <img src="docs/media/parts/uno.png" width="100" alt="Arduino Uno">
@@ -347,6 +351,7 @@ Thank you to all contributors. The first two were [@TaichungLester](https://gith
 | `npm test` | Runs the unit tests |
 | `node scripts/smoke.mjs` | Uses the running app in Google Chrome with a mouse and a finger |
 | `node scripts/media.mjs` | Makes the pictures of this page again |
+| `node scripts/dates.mjs` | Writes the date of the last change of each public page |
 
 ```text
 app/          pages and server routes

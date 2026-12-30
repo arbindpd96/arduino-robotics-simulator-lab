@@ -207,6 +207,10 @@ body {
 #top:not(:empty) ~ .loading {
   display: none;
 }
+/* The empty frame is not visible before the app starts, so the screen does not jump. */
+#top:empty ~ #main {
+  visibility: hidden;
+}
 [hidden] {
   display: none !important;
 }

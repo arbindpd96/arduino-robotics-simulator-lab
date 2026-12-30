@@ -1,9 +1,10 @@
-// The text of a public page, below the workbench.
+// The text of a public page. A page with a workbench shows it below the workbench.
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import JsonLd from '@/components/JsonLd';
+import { longDate } from '@/lib/dates.js';
 import { linksOf, pageAt, type Page } from '@/lib/pages.js';
-import { NAME, SITE } from '@/lib/site';
+import { AUTHOR, NAME, SITE } from '@/lib/site';
 import { aboutStyle } from './aboutStyle';
 
 type Target = { path: string; name: string; label?: string };
@@ -13,6 +14,13 @@ const Block = ({ title, children }: { title: string; children: ReactNode }) => (
     <h2>{title}</h2>
     {children}
   </section>
+);
+const Items = ({ items }: { items: string[] }) => (
+  <ul>
+    {items.map(t => (
+      <li key={t}>{t}</li>
+    ))}
+  </ul>
 );
 const Links = ({ to }: { to: Target[] }) => (
   <ul className="about-links">
@@ -24,6 +32,17 @@ const Links = ({ to }: { to: Target[] }) => (
       </li>
     ))}
   </ul>
+);
+const Picture = ({ picture, lazy }: { picture: NonNullable<Page['picture']>; lazy?: boolean }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img
+    className={picture.title ? 'about-diagram' : 'about-drawing'}
+    src={picture.src}
+    width={picture.width}
+    height={picture.height}
+    alt={picture.alt}
+    loading={lazy ? 'lazy' : undefined}
+  />
 );
 
 const crumbs = (page: Page) => [{ name: 'Home', path: '/' }, page.group, { name: page.name, path: page.path }];
@@ -44,11 +63,14 @@ const structured = (page: Page) => [
           name: page.heading,
           description: page.intro[0],
           url: SITE + page.path,
+          image: `${SITE}/og/${page.card}.png`,
           learningResourceType: 'Lesson',
           teaches: page.teaches,
           timeRequired: `PT${page.minutes}M`,
           inLanguage: 'en',
           isAccessibleForFree: true,
+          dateModified: page.date,
+          publisher: AUTHOR,
           isPartOf: { '@type': 'WebApplication', name: NAME, url: SITE }
         }
       ]
@@ -58,7 +80,13 @@ const structured = (page: Page) => [
 export default function About({ path }: { path: string }) {
   const page = pageAt(path);
   if (!page) return null;
-  const { previous, next, related } = linksOf(page);
+  const { previous, next, related } = linksOf(page),
+    { picture } = page,
+    links = [
+      ...(page.helps.length ? [{ title: 'Lessons that help', to: page.helps }] : []),
+      ...page.links,
+      { title: 'Related pages', to: related }
+    ];
   return (
     <article id="about" className="about">
       <style dangerouslySetInnerHTML={{ __html: aboutStyle }} />
@@ -83,40 +111,50 @@ export default function About({ path }: { path: string }) {
           <p key={t}>{t}</p>
         ))}
         <p className="about-facts">{page.facts}</p>
+        {picture && !picture.title && <Picture picture={picture} />}
       </header>
       <div className="about-blocks">
         {page.lists.map(({ title, items }) => (
           <Block key={title} title={title}>
+            <Items items={items} />
+          </Block>
+        ))}
+        {page.parts.length > 0 && (
+          <Block title="Parts">
             <ul>
-              {items.map(t => (
-                <li key={t}>{t}</li>
+              {page.parts.map(p => (
+                <li key={p.kind}>
+                  {p.count} ×{' '}
+                  <Link href={p.path} prefetch={false}>
+                    {p.name}
+                  </Link>
+                </li>
               ))}
             </ul>
           </Block>
-        ))}
-        <Block title="Parts">
-          <ul>
-            {page.parts.map(p => (
-              <li key={p.kind}>
-                {p.count} × {p.name}
-              </li>
-            ))}
-          </ul>
-        </Block>
-        <Block title={page.steps.title}>
-          <ol>
-            {page.steps.items.map(({ title, text }) => (
-              <li key={title}>
-                {text ? <strong>{title}</strong> : title}
-                {text && <p>{text}</p>}
-              </li>
-            ))}
-          </ol>
-        </Block>
-        {page.words.length > 0 && (
-          <Block title="Words">
+        )}
+        {page.wires && (
+          <Block title="Connections">
+            <Items items={page.wires} />
+          </Block>
+        )}
+        {page.steps && (
+          <Block title={page.steps.title}>
+            <ol>
+              {page.steps.items.map(({ title, text, why }) => (
+                <li key={title}>
+                  {text ? <strong>{title}</strong> : title}
+                  {text && <p>{text}</p>}
+                  {why && <p className="about-why">{why}</p>}
+                </li>
+              ))}
+            </ol>
+          </Block>
+        )}
+        {page.terms.map(({ title, items }) => (
+          <Block key={title} title={title}>
             <dl>
-              {page.words.map(({ word, say }) => (
+              {items.map(({ word, say }) => (
                 <div key={word}>
                   <dt>{word}</dt>
                   <dd>{say}</dd>
@@ -124,16 +162,18 @@ export default function About({ path }: { path: string }) {
               ))}
             </dl>
           </Block>
-        )}
-        {page.helps.length > 0 && (
-          <Block title="Lessons that help">
-            <Links to={page.helps} />
+        ))}
+        {links.map(({ title, to }) => (
+          <Block key={title} title={title}>
+            <Links to={to} />
           </Block>
-        )}
-        <Block title="Related pages">
-          <Links to={related} />
-        </Block>
+        ))}
       </div>
+      {picture?.title && (
+        <Block title={picture.title}>
+          <Picture picture={picture} lazy />
+        </Block>
+      )}
       {page.sketch && (
         <Block title="The sketch">
           <pre tabIndex={0}>
@@ -153,6 +193,15 @@ export default function About({ path }: { path: string }) {
           </Link>
         )}
       </nav>
+      <p className="about-by">
+        <a href={AUTHOR.url}>Built by {AUTHOR.name}</a>.
+        {page.date && (
+          <>
+            {' '}
+            Last change: <time dateTime={page.date}>{longDate(page.date)}</time>.
+          </>
+        )}
+      </p>
       <JsonLd data={structured(page)} />
     </article>
   );

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import Brand from '@/components/Brand';
 import ActionWatch from '@/components/home/ActionWatch';
 import Bench from '@/components/home/Bench';
@@ -10,20 +11,29 @@ import Parts, { Part } from '@/components/home/Parts';
 import Race from '@/components/home/Race';
 import { Best, LessonRows, StartButton, type Saved } from '@/components/Progress';
 import Questions from '@/components/Questions';
-import { BUILD_LEVELS, builds, carAt, challenges, examples, lessons, LEVELS, libraries, parts } from '@/lib/catalog';
+import {
+  BUILD_LEVELS,
+  builds,
+  carAt,
+  challenges,
+  examples,
+  lessons,
+  LEVELS,
+  libraries,
+  parts,
+  SUMMARY
+} from '@/lib/catalog';
 import AS from '@/lib/engine/index.js';
 import { bench, benchHtml } from '@/lib/home/draw.js';
 import { raceCode, RANGE, START } from '@/lib/home/race.js';
 import { list } from '@/lib/server/store';
-import { ABOUT, AUTHOR, REPO, SITE, STORY } from '@/lib/site';
+import { ABOUT, AUTHOR, NAME, REPO, SITE, STORY } from '@/lib/site';
 import '@/lib/ui/editor.js';
 import real from '@/docs/media/real-uno.png';
 import canvas from '@/docs/media/canvas.png';
 import blocks from '@/docs/media/blocks-sensor.png';
 import pkg from '@/package.json';
 import styles from './home.module.css';
-
-export const dynamic = 'force-dynamic'; // The progress comes from the data folder.
 
 const PATHS = '<path class="old" data-k="old"/><path class="trail" data-k="t"/>';
 const track = AS.world.svg('track') + PATHS + carAt('track');
@@ -50,6 +60,8 @@ function Wire({ color, from, to }: { color: string; from: number; to: number }) 
 }
 
 export default async function Home() {
+  // The progress comes from the data folder. The public website has no data folder, so its home page is a file.
+  if (!process.env.VERCEL) await connection();
   const saved = ((await list()).progress?.v ?? {}) as Saved,
     start = { lessons, saved };
   return (
@@ -385,6 +397,7 @@ export default async function Home() {
         <section id="support" className={styles.block}>
           <div className={styles.in}>
             <h2>What the simulator supports</h2>
+            <p className={styles.lead}>{SUMMARY}</p>
             <h3>{parts.length} parts that work now</h3>
             <Parts>
               <h4>Do you miss a part?</h4>
@@ -566,7 +579,7 @@ export default async function Home() {
       <footer className={styles.foot}>
         <div className={styles.in}>
           <p>
-            Free and open source under the MIT licence. Your projects stay in your browser.
+            {NAME} is free and open source under the MIT licence. Your projects stay in your browser.
             <br />
             Arduino is a trademark of Arduino SA. This project is independent and has no connection with Arduino SA.
           </p>

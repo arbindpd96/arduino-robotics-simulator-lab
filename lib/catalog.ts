@@ -1,5 +1,6 @@
 // The lists of lessons and examples for the pages that the server renders.
 import AS from './engine/index.js';
+import { NAME } from './site.ts';
 
 export type Lesson = {
   id: string;
@@ -84,7 +85,16 @@ export const parts: { kind: string; name: string; group: string }[] = AS.parts
   .all()
   .filter((d: { kind: string }) => d.kind !== 'note')
   .map((d: { kind: string; name: string; category: string }) => ({ kind: d.kind, name: d.name, group: d.category }));
-export const libraries: string[] = Object.values(AS.cpp.builtins.libs as Record<string, { header?: string }>)
-  .map(l => l.header?.replace(/\.h(pp)?$/, '') ?? '')
-  .filter(Boolean)
-  .sort();
+/** What the website is, with the numbers of its content. */
+export const SUMMARY =
+  `${NAME} is a free and open source Arduino Uno simulator for the browser. ` +
+  `It has ${lessons.length} lessons, ${builds.length} projects, ${challenges.length} robot challenges, ` +
+  `${examples.length} examples and ${parts.length} parts.`;
+/** The names of the libraries. Two classes can share one library. */
+export const libraries: string[] = [
+  ...new Set(
+    Object.values(AS.cpp.builtins.libs as Record<string, { header?: string }>)
+      .map(l => l.header?.replace(/\.h(pp)?$/, '') ?? '')
+      .filter(Boolean)
+  )
+].sort();

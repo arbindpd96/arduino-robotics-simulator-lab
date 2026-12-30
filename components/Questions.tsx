@@ -1,9 +1,13 @@
 // The questions at the end of the home page. Search engines read the same text as structured data.
 import JsonLd from '@/components/JsonLd';
-import { AUTHOR, NAME, REPO, SITE } from '@/lib/site';
+import { SUMMARY } from '@/lib/catalog';
+import { dateOf } from '@/lib/dates.js';
+import { AUTHOR, BRAND, NAME, REPO, SITE } from '@/lib/site';
 import styles from '@/app/home.module.css';
+import pkg from '@/package.json';
 
 const QUESTIONS: [string, string][] = [
+  [`What is ${NAME}?`, `${SUMMARY} You need no board and no account.`],
   [
     'Do I need an Arduino board?',
     'No. The simulator has an Arduino Uno, a breadboard, sensors, motors and a robot car. When your project works, you can build it with a real Uno.'
@@ -29,6 +33,10 @@ const QUESTIONS: [string, string][] = [
     'Yes. You write C++ sketches with setup() and loop(), as in the Arduino IDE. It includes libraries for servo motors, displays, NeoPixels and sensors. Some libraries are not available yet.'
   ],
   [
+    'Does it run the machine code of the Uno?',
+    'No. The simulator changes your C++ sketch into JavaScript in your browser. The time of each line is an estimate. Many parts are simpler than real parts.'
+  ],
+  [
     'Can I measure my circuit and see its diagram?',
     'Yes. The multimeter measures voltage, current, resistance, continuity and diodes. The app also draws the circuit diagram of your breadboard. You can save it as SVG or PNG.'
   ],
@@ -51,6 +59,7 @@ const QUESTIONS: [string, string][] = [
 ];
 
 const data = [
+  { '@type': 'WebSite', name: NAME, alternateName: BRAND, url: `${SITE}/` },
   {
     '@type': 'WebApplication',
     name: NAME,
@@ -61,6 +70,8 @@ const data = [
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript',
+    softwareVersion: pkg.version,
+    dateModified: dateOf('/'),
     author: AUTHOR,
     inLanguage: 'en',
     isAccessibleForFree: true,
